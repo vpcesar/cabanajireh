@@ -31,7 +31,7 @@ export function BookingLinkCard({ className = "" }: { className?: string }) {
   return (
     <Card className={`border-[var(--brand)]/20 ${className}`}>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Seu link de agendamento online</CardTitle>
+        <CardTitle className="text-base">Link público de reservas</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm font-mono text-[var(--brand)] break-all bg-muted/50 rounded-md px-3 py-2">
@@ -58,7 +58,7 @@ export function BookingLinkCard({ className = "" }: { className?: string }) {
             <QRCodeSVG value={publicUrl} size={160} level="M" includeMargin={false} />
           </div>
           <p className="text-xs text-muted-foreground text-center max-w-xs">
-            Compartilhe esse link ou QR Code com seus clientes para receberem agendamentos online
+            Compartilhe esse link ou QR Code com seus hóspedes para receber reservas diretas
           </p>
         </div>
       </CardContent>

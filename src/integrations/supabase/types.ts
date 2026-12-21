@@ -102,7 +102,7 @@ export type Database = {
           nights: number | null
           notes: string | null
           price: number | null
-          professional_id: string
+          professional_id: string | null
           professional_name: string | null
           scheduled_at: string
           service_id: string
@@ -128,7 +128,7 @@ export type Database = {
           nights?: number | null
           notes?: string | null
           price?: number | null
-          professional_id: string
+          professional_id?: string | null
           professional_name?: string | null
           scheduled_at?: string
           service_id: string
@@ -153,7 +153,7 @@ export type Database = {
           nights?: number | null
           notes?: string | null
           price?: number | null
-          professional_id?: string
+          professional_id?: string | null
           professional_name?: string | null
           scheduled_at?: string
           service_id?: string

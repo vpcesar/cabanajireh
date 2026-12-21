@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, TrendingUp, TrendingDown, Wallet, Percent, Sparkles, PiggyBank } from "lucide-react";
+import { Plus, Trash2, TrendingUp, TrendingDown, Wallet, Sparkles, PiggyBank } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
@@ -41,45 +41,22 @@ function FinPage() {
         .order("date", { ascending: false })).data ?? [],
   });
 
-  const { data: monthApts = [] } = useQuery({
-    queryKey: ["fin-apts-month", cid],
+  const { data: monthRes = [] } = useQuery({
+    queryKey: ["fin-reservas-mes", cid],
     enabled: !!cid,
     queryFn: async () =>
-      (await supabase.from("appointment").select("id, professional_name, price, status, scheduled_at")
-        .eq("company_id", cid!).eq("status", "concluido")
-        .gte("scheduled_at", startOfMonth(new Date()).toISOString())).data ?? [],
+      (await supabase.from("appointment").select("id, price, status, check_in")
+        .eq("company_id", cid!).eq("is_block", false)
+        .in("status", ["confirmada", "checkin_concluido"])
+        .gte("check_in", format(startOfMonth(new Date()), "yyyy-MM-dd"))).data ?? [],
   });
-
-  const { data: pros = [] } = useQuery({
-    queryKey: ["pros-fin", cid],
-    enabled: !!cid,
-    queryFn: async () =>
-      (await supabase.from("professional").select("id, name, commission_type, commission_value")
-        .eq("company_id", cid!)).data ?? [],
-  });
+  const reservasMes = (monthRes as any[]).reduce((sum, r) => sum + Number(r.price ?? 0), 0);
 
   const totals = (entries as any[]).reduce((acc, e) => {
     if (e.type === "entrada") acc.income += Number(e.amount);
     else acc.exp += Number(e.amount);
     return acc;
   }, { income: 0, exp: 0 });
-
-  const commissions = useMemo(() => {
-    const map = new Map<string, { revenue: number; commission: number; count: number }>();
-    (pros as any[]).forEach((p) => map.set(p.name, { revenue: 0, commission: 0, count: 0 }));
-    (monthApts as any[]).forEach((a) => {
-      const p = (pros as any[]).find((x) => x.name === a.professional_name);
-      if (!p) return;
-      const rec = map.get(p.name)!;
-      const price = Number(a.price ?? 0);
-      rec.revenue += price; rec.count += 1;
-      const v = Number(p.commission_value ?? 0);
-      rec.commission += p.commission_type === "fixed" ? v : price * (v / 100);
-    });
-    return Array.from(map.entries()).map(([name, v]) => ({ name, ...v }));
-  }, [pros, monthApts]);
-
-  const totalCommission = commissions.reduce((s, c) => s + c.commission, 0);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -127,14 +104,14 @@ function FinPage() {
         <KpiCard variant="cinematic" tone="emerald" label="Receitas" value={formatBRL(totals.income)} icon={TrendingUp} />
         <KpiCard variant="cinematic" tone="rose" label="Despesas" value={formatBRL(totals.exp)} icon={TrendingDown} />
         <KpiCard variant="cinematic" tone="brand" label="Saldo" value={formatBRL(totals.income - totals.exp)} icon={Wallet} hint="lucro do período" />
-        <KpiCard variant="cinematic" tone="gold" label="Margem" value={`${margin.toFixed(1)}%`} icon={PiggyBank} hint="saúde do negócio" />
+        <KpiCard variant="cinematic" tone="gold" label="Reservas confirmadas" value={formatBRL(reservasMes)} icon={PiggyBank} hint={`check-ins deste mês · margem ${margin.toFixed(0)}%`} />
       </div>
 
       {/* Cinematic cashflow */}
       <Card className="relative overflow-hidden mb-6 border-border/60 shadow-[var(--shadow-soft)]">
         <div
           className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-40 blur-3xl"
-          style={{ background: "radial-gradient(circle, hsl(200 60% 40% / 0.25), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, hsl(192 91% 36% / 0.25), transparent 70%)" }}
         />
         <CardHeader className="flex flex-row items-center gap-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ background: "var(--gradient-brand)" }}>
@@ -178,7 +155,6 @@ function FinPage() {
         <TabsList>
           <TabsTrigger value="receitas">Receitas</TabsTrigger>
           <TabsTrigger value="despesas">Despesas</TabsTrigger>
-          <TabsTrigger value="comissoes">Comissões</TabsTrigger>
         </TabsList>
 
         <TabsContent value="receitas" className="pt-4">
@@ -219,22 +195,6 @@ function FinPage() {
           />
         </TabsContent>
 
-        <TabsContent value="comissoes" className="pt-4">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-50 to-white border border-amber-200/60 px-3 py-1 text-xs font-semibold text-amber-700">
-            <Percent className="w-3.5 h-3.5" /> Total de comissões no mês: {formatBRL(totalCommission)}
-          </div>
-          <DataTable data={commissions} searchableKeys={["name"]}
-            columns={[
-              { key: "name", header: "Profissional" },
-              { key: "count", header: "Atend. concluídos" },
-              { key: "revenue", header: "Faturamento", render: (r) => formatBRL(r.revenue) },
-              { key: "commission", header: "Comissão", render: (r) => <span className="font-semibold text-[var(--brand)]">{formatBRL(r.commission)}</span> },
-            ]}
-          />
-          <p className="text-xs text-muted-foreground mt-3">
-            Cálculo baseado em comissão padrão por profissional. Para regras por serviço, use a aba Comissões em /app/profissionais.
-          </p>
-        </TabsContent>
       </Tabs>
 
       <FormDialog open={open} onOpenChange={setOpen} title="Novo lançamento"

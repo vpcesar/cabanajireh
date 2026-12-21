@@ -1,41 +1,23 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
-  LayoutDashboard, CalendarRange, Users, BedDouble, UserCog, DollarSign,
-  Briefcase, BarChart3, Sparkles, Settings, LogOut, Shield,
+  LayoutDashboard, CalendarDays, CalendarCheck, Users, Home, DollarSign, Settings, LogOut, TreePine,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { SITE_NAME } from "@/lib/site";
 
-const GROUPS = [
-  {
-    label: "Principal",
-    items: [
-      { to: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/app/agenda", label: "Reservas", icon: CalendarRange },
-      { to: "/app/clientes", label: "Hóspedes", icon: Users },
-      { to: "/app/servicos", label: "Quartos", icon: BedDouble },
-      { to: "/app/profissionais", label: "Equipe", icon: UserCog },
-    ],
-  },
-  {
-    label: "Operacional",
-    items: [
-      { to: "/app/financeiro", label: "Financeiro", icon: DollarSign },
-      { to: "/app/relatorios", label: "Relatórios", icon: BarChart3 },
-      { to: "/app/aigrowth", label: "AI Growth", icon: Sparkles, badge: "IA" },
-    ],
-  },
-  {
-    label: "Gestão",
-    items: [
-      { to: "/app/equipe", label: "Equipe", icon: Briefcase },
-      { to: "/app/configuracoes", label: "Configurações", icon: Settings },
-    ],
-  },
-];
+const ITEMS = [
+  { to: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/app/acomodacoes", label: "Acomodações", icon: Home },
+  { to: "/app/calendario", label: "Calendário", icon: CalendarDays },
+  { to: "/app/reservas", label: "Reservas", icon: CalendarCheck },
+  { to: "/app/hospedes", label: "Hóspedes", icon: Users },
+  { to: "/app/financeiro", label: "Financeiro", icon: DollarSign },
+  { to: "/app/configuracoes", label: "Configurações", icon: Settings },
+] as const;
 
 export function SidebarTenant({ companyName }: { companyName?: string }) {
   const location = useLocation();
-  const { signOut, isSuperAdmin } = useAuth();
+  const { signOut } = useAuth();
   return (
     <aside
       className="w-60 shrink-0 min-h-screen flex flex-col"
@@ -43,51 +25,31 @@ export function SidebarTenant({ companyName }: { companyName?: string }) {
     >
       <div className="px-4 py-5 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center">
-            <BedDouble className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+            <TreePine className="w-4 h-4 text-white" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate">{companyName ?? "StayControl AI"}</p>
+            <p className="text-sm font-semibold truncate">{companyName ?? SITE_NAME}</p>
             <p className="text-[10px] uppercase tracking-wider text-white/50">Painel</p>
           </div>
         </div>
       </div>
-      <nav className="flex-1 px-2 py-3 space-y-4 overflow-y-auto">
-        {GROUPS.map((g) => (
-          <div key={g.label}>
-            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/40 font-semibold">{g.label}</p>
-            <div className="space-y-0.5">
-              {g.items.map((it) => {
-                const active = location.pathname === it.to || location.pathname.startsWith(it.to + "/");
-                return (
-                  <Link
-                    key={it.to}
-                    to={it.to as any}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition ${
-                      active ? "bg-white/10 text-white" : "text-white/70 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <it.icon className="w-4 h-4" />
-                    <span className="flex-1">{it.label}</span>
-                    {(it as any).badge && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--brand)] text-white font-semibold">
-                        {(it as any).badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-        {isSuperAdmin && (
-          <Link
-            to="/master/painel"
-            className="flex items-center gap-2.5 px-3 py-2 mx-1 rounded-md text-sm bg-red-600/20 text-red-200 hover:bg-red-600/30"
-          >
-            <Shield className="w-4 h-4" /> Master Panel
-          </Link>
-        )}
+      <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">
+        {ITEMS.map((it) => {
+          const active = location.pathname === it.to || location.pathname.startsWith(it.to + "/");
+          return (
+            <Link
+              key={it.to}
+              to={it.to}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition ${
+                active ? "bg-white/10 text-white" : "text-white/70 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <it.icon className="w-4 h-4" />
+              <span className="flex-1">{it.label}</span>
+            </Link>
+          );
+        })}
       </nav>
       <div className="p-3 border-t border-white/10">
         <button

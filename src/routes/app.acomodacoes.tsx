@@ -9,113 +9,175 @@ import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-} from "@/components/ui/select";
-import { Plus, Pencil, Trash2, GripVertical } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { Plus, Pencil, Trash2, X, Lock, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { formatBRL } from "@/lib/format";
-import {
-  DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 
-export const Route = createFileRoute("/app/acomodacoes")({ component: ServicosPage });
+export const Route = createFileRoute("/app/acomodacoes")({
+  head: () => ({ meta: [{ title: "Acomodações — Cabanas Jireh" }, { name: "robots", content: "noindex" }] }),
+  component: AcomodacoesPage,
+});
 
-function ServicosPage() {
+const TYPE_LABEL: Record<string, string> = { chale: "Chalé", loft: "Loft" };
+const BUCKET = "accommodation-photos";
+const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+
+const emptyForm = {
+  name: "", room_type: "chale", capacity: 2, price: 0, weekend_price: "" as string,
+  description: "", amenities: "", rules: "", photos: [] as string[], active: true,
+  ical_url: "", lock_code: "",
+};
+
+function AcomodacoesPage() {
   const { data: company } = useCurrentCompany();
   const cid = company?.id;
-  return (
-    <div>
-      <PageHeader title="Quartos" description="Quartos da sua pousada e categorias" />
-      {!cid ? (
-        <p className="text-sm text-muted-foreground">Carregando pousada…</p>
-      ) : (
-        <Tabs defaultValue="itens">
-          <TabsList>
-            <TabsTrigger value="itens">Quartos</TabsTrigger>
-            <TabsTrigger value="categorias">Categorias</TabsTrigger>
-          </TabsList>
-          <TabsContent value="itens"><ItensTab cid={cid} /></TabsContent>
-          <TabsContent value="categorias"><CategoriasTab cid={cid} /></TabsContent>
-        </Tabs>
-      )}
-    </div>
-  );
-}
-
-function ItensTab({ cid }: { cid: string }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState<any>({ name: "", price: 0, duration_minutes: 1440, capacity: 2, description: "", active: true, category_id: null });
+  const [form, setForm] = useState(emptyForm);
+  const [uploading, setUploading] = useState(false);
 
   const { data = [] } = useQuery({
-    queryKey: ["services", cid],
-    queryFn: async () => (await supabase.from("service").select("*").eq("company_id", cid).order("name")).data ?? [],
+    queryKey: ["accommodations", cid],
+    enabled: !!cid,
+    queryFn: async () => (await supabase.from("service").select("*").eq("company_id", cid!).order("name")).data ?? [],
   });
-  const { data: cats = [] } = useQuery({
-    queryKey: ["service_categories", cid],
-    queryFn: async () => (await supabase.from("service_category").select("*").eq("company_id", cid).order("sort_order")).data ?? [],
-  });
+
+  const openNew = () => { setEditing(null); setForm(emptyForm); setOpen(true); };
+
+  const openEdit = async (r: any) => {
+    setEditing(r);
+    // Senha e link iCal ficam em tabela separada, só para a equipe logada
+    const { data: secret } = await supabase.from("accommodation_secrets")
+      .select("lock_code, ical_url").eq("service_id", r.id).maybeSingle();
+    setForm({
+      name: r.name, room_type: r.room_type ?? "chale", capacity: r.capacity ?? 2, price: Number(r.price),
+      weekend_price: r.weekend_price == null ? "" : String(r.weekend_price),
+      description: r.description ?? "", amenities: (r.amenities ?? []).join(", "), rules: r.rules ?? "",
+      photos: r.photos ?? [], active: r.active,
+      ical_url: secret?.ical_url ?? "", lock_code: secret?.lock_code ?? "",
+    });
+    setOpen(true);
+  };
+
+  const uploadPhotos = async (files: FileList | null) => {
+    if (!files || !cid) return;
+    setUploading(true);
+    try {
+      const urls: string[] = [];
+      for (const file of Array.from(files)) {
+        const ext = file.name.split(".").pop() ?? "jpg";
+        const path = `${cid}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+        if (error) throw error;
+        const { data: signed, error: signErr } = await supabase.storage.from(BUCKET).createSignedUrl(path, TEN_YEARS);
+        if (signErr) throw signErr;
+        urls.push(signed.signedUrl);
+      }
+      setForm((f) => ({ ...f, photos: [...f.photos, ...urls] }));
+    } catch (e: any) {
+      toast.error("Não foi possível enviar a foto: " + e.message);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload = { ...form, category_id: form.category_id || null };
-      if (editing) {
-        const { error } = await supabase.from("service").update(payload).eq("id", editing.id);
+      if (!cid) throw new Error("Empresa não encontrada");
+      const payload = {
+        name: form.name.trim(),
+        room_type: form.room_type,
+        capacity: form.capacity,
+        price: form.price,
+        weekend_price: form.weekend_price === "" ? null : Number(form.weekend_price),
+        description: form.description || null,
+        amenities: form.amenities.split(",").map((a) => a.trim()).filter(Boolean),
+        rules: form.rules || null,
+        photos: form.photos,
+        active: form.active,
+      };
+      let id = editing?.id as string | undefined;
+      if (id) {
+        const { error } = await supabase.from("service").update(payload).eq("id", id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("service").insert({ ...payload, company_id: cid });
+        const { data: created, error } = await supabase.from("service")
+          .insert({ ...payload, company_id: cid }).select("id").single();
         if (error) throw error;
+        id = created.id;
       }
+      const { error: secErr } = await supabase.from("accommodation_secrets").upsert({
+        service_id: id!, company_id: cid,
+        lock_code: form.lock_code || null, ical_url: form.ical_url || null,
+      });
+      if (secErr) throw secErr;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["services", cid] }); setOpen(false); setEditing(null); toast.success("Salvo"); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["accommodations", cid] });
+      qc.invalidateQueries({ queryKey: ["rooms", cid] });
+      setOpen(false);
+      toast.success("Acomodação salva");
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("service").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["services", cid] }); toast.success("Removido"); },
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("service").delete().eq("id", id);
+      if (error) throw new Error(error.code === "23503" ? "Há reservas nesta acomodação. Desative-a em vez de excluir." : error.message);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["accommodations", cid] });
+      qc.invalidateQueries({ queryKey: ["rooms", cid] });
+      toast.success("Removida");
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
-  const catName = (id: string | null) => cats.find((c: any) => c.id === id)?.name ?? "—";
-
   return (
-    <div className="pt-4">
-      <div className="flex justify-end mb-3">
-        <Button onClick={() => { setEditing(null); setForm({ name: "", price: 0, duration_minutes: 1440, capacity: 2, description: "", active: true, category_id: cats[0]?.id ?? null }); setOpen(true); }}
-          className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90">
-          <Plus className="w-4 h-4 mr-1" /> Novo quarto
-        </Button>
-      </div>
+    <div>
+      <PageHeader
+        title="Acomodações"
+        description="Chalés e lofts, diárias, fotos e regras"
+        action={<Button onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Nova acomodação</Button>}
+      />
       <DataTable
         data={data as any[]}
         searchableKeys={["name"]}
+        emptyMessage="Nenhuma acomodação cadastrada ainda."
         columns={[
-          { key: "name", header: "Quarto" },
-          { key: "category_id", header: "Tipo", render: (r) => catName(r.category_id) },
+          {
+            key: "name", header: "Acomodação",
+            render: (r) => (
+              <div className="flex items-center gap-3">
+                {r.photos?.[0]
+                  ? <img src={r.photos[0]} alt="" className="w-12 h-12 rounded-md object-cover" loading="lazy" />
+                  : <div className="w-12 h-12 rounded-md bg-muted" />}
+                <span className="font-medium">{r.name}</span>
+              </div>
+            ),
+          },
+          { key: "room_type", header: "Tipo", render: (r) => TYPE_LABEL[r.room_type] ?? "—" },
+          { key: "capacity", header: "Capacidade", render: (r) => `${r.capacity} hósp.` },
           { key: "price", header: "Diária", render: (r) => formatBRL(r.price) },
-          { key: "capacity", header: "Capacidade", render: (r) => r.capacity ? `${r.capacity} hósp.` : "—" },
-          { key: "active", header: "Status", render: (r) => r.active ? "Ativo" : "Inativo" },
+          { key: "weekend_price", header: "Fim de semana", render: (r) => (r.weekend_price == null ? "—" : formatBRL(r.weekend_price)) },
+          {
+            key: "active", header: "Status",
+            render: (r) => r.active
+              ? <Badge className="bg-emerald-100 text-emerald-800 border-0">Ativa</Badge>
+              : <Badge variant="secondary">Inativa</Badge>,
+          },
           {
             key: "actions", header: "", className: "text-right",
             render: (r) => (
               <div className="flex gap-1 justify-end">
-                <Button size="icon" variant="ghost" onClick={() => {
-                  setEditing(r);
-                  setForm({ name: r.name, price: Number(r.price), duration_minutes: r.duration_minutes ?? 1440, capacity: r.capacity ?? 2, description: r.description ?? "", active: r.active, category_id: r.category_id ?? null });
-                  setOpen(true);
-                }}><Pencil className="w-4 h-4" /></Button>
-                <Button size="icon" variant="ghost" onClick={() => { if (confirm("Remover?")) remove.mutate(r.id); }}>
+                <Button size="icon" variant="ghost" aria-label={`Editar ${r.name}`} onClick={() => openEdit(r)}><Pencil className="w-4 h-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Excluir ${r.name}`} onClick={() => { if (confirm("Excluir esta acomodação?")) remove.mutate(r.id); }}>
                   <Trash2 className="w-4 h-4 text-destructive" />
                 </Button>
               </div>
@@ -123,134 +185,65 @@ function ItensTab({ cid }: { cid: string }) {
           },
         ]}
       />
-      <FormDialog open={open} onOpenChange={setOpen} title={editing ? "Editar quarto" : "Novo quarto"}
+
+      <FormDialog open={open} onOpenChange={setOpen} title={editing ? "Editar acomodação" : "Nova acomodação"}
         saving={save.isPending} onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        <div><Label>Nome do quarto *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-        <div>
-          <Label>Tipo</Label>
-          <Select value={form.category_id ?? "_none"} onValueChange={(v) => setForm({ ...form, category_id: v === "_none" ? null : v })}>
-            <SelectTrigger><SelectValue placeholder="Sem tipo" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_none">Sem tipo</SelectItem>
-              {cats.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+        <div><Label htmlFor="ac-name">Nome *</Label><Input id="ac-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Chalé da Mata" /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label>Tipo</Label>
+            <Select value={form.room_type} onValueChange={(v) => setForm({ ...form, room_type: v })}>
+              <SelectTrigger aria-label="Tipo"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="chale">Chalé</SelectItem>
+                <SelectItem value="loft">Loft</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div><Label htmlFor="ac-cap">Capacidade (hóspedes)</Label><Input id="ac-cap" type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 1 })} /></div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>Diária (R$)</Label><Input type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: parseFloat(e.target.value) || 0 })} /></div>
-          <div><Label>Capacidade</Label><Input type="number" min="1" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 1 })} /></div>
+          <div><Label htmlFor="ac-price">Diária normal (R$) *</Label><Input id="ac-price" type="number" step="0.01" min={0} required value={form.price} onChange={(e) => setForm({ ...form, price: parseFloat(e.target.value) || 0 })} /></div>
+          <div>
+            <Label htmlFor="ac-wprice">Diária fim de semana (R$)</Label>
+            <Input id="ac-wprice" type="number" step="0.01" min={0} value={form.weekend_price} onChange={(e) => setForm({ ...form, weekend_price: e.target.value })} placeholder="Igual à normal" />
+          </div>
         </div>
-        <div><Label>Descrição</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+        <p className="text-xs text-muted-foreground -mt-1">A diária de fim de semana vale para as noites de sexta, sábado e domingo.</p>
+        <div><Label htmlFor="ac-desc">Descrição</Label><Textarea id="ac-desc" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+        <div><Label htmlFor="ac-amen">Comodidades (separadas por vírgula)</Label><Input id="ac-amen" value={form.amenities} onChange={(e) => setForm({ ...form, amenities: e.target.value })} placeholder="Wi-Fi, Lareira, Hidromassagem" /></div>
+        <div><Label htmlFor="ac-rules">Regras da casa</Label><Textarea id="ac-rules" rows={2} value={form.rules} onChange={(e) => setForm({ ...form, rules: e.target.value })} placeholder="Check-in 14h, check-out 12h…" /></div>
+        <div>
+          <Label>Fotos</Label>
+          <div className="flex flex-wrap gap-2 mt-1">
+            {form.photos.map((url) => (
+              <div key={url} className="relative w-20 h-20">
+                <img src={url} alt="" className="w-20 h-20 rounded-md object-cover border" />
+                <button type="button" aria-label="Remover foto"
+                  className="absolute -top-1.5 -right-1.5 bg-background border rounded-full p-0.5"
+                  onClick={() => setForm({ ...form, photos: form.photos.filter((p) => p !== url) })}>
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+            <label className="w-20 h-20 rounded-md border border-dashed flex flex-col items-center justify-center text-xs text-muted-foreground cursor-pointer hover:bg-muted/50">
+              <ImagePlus className="w-4 h-4 mb-1" />
+              {uploading ? "Enviando…" : "Adicionar"}
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading}
+                onChange={(e) => { uploadPhotos(e.target.files); e.target.value = ""; }} />
+            </label>
+          </div>
+        </div>
+        <div className="rounded-md border bg-muted/30 p-3 space-y-3">
+          <p className="text-xs font-medium flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Dados privados — nunca aparecem no site</p>
+          <div><Label htmlFor="ac-ical">Link iCal de importação (Airbnb/Booking)</Label><Input id="ac-ical" type="url" value={form.ical_url} onChange={(e) => setForm({ ...form, ical_url: e.target.value })} placeholder="https://…/calendar.ics" /></div>
+          <div><Label htmlFor="ac-lock">Senha da fechadura</Label><Input id="ac-lock" value={form.lock_code} onChange={(e) => setForm({ ...form, lock_code: e.target.value })} autoComplete="off" /></div>
+        </div>
         <div className="flex items-center justify-between">
-          <Label>Ativo</Label>
-          <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
+          <Label htmlFor="ac-active">Ativa (aparece para reserva)</Label>
+          <Switch id="ac-active" checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
         </div>
       </FormDialog>
-    </div>
-  );
-}
-
-function CategoriasTab({ cid }: { cid: string }) {
-  const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", active: true });
-
-  const { data: cats = [] } = useQuery({
-    queryKey: ["service_categories", cid],
-    queryFn: async () => (await supabase.from("service_category").select("*").eq("company_id", cid).order("sort_order")).data ?? [],
-  });
-
-  const save = useMutation({
-    mutationFn: async () => {
-      if (editing) {
-        const { error } = await supabase.from("service_category").update(form).eq("id", editing.id);
-        if (error) throw error;
-      } else {
-        const nextOrder = (cats as any[]).reduce((m, c) => Math.max(m, c.sort_order ?? 0), 0) + 1;
-        const { error } = await supabase.from("service_category").insert({ ...form, company_id: cid, sort_order: nextOrder });
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["service_categories", cid] }); setOpen(false); setEditing(null); toast.success("Salvo"); },
-    onError: (e: any) => toast.error(e.message),
-  });
-  const remove = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("service_category").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["service_categories", cid] }); toast.success("Removido"); },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const reorder = useMutation({
-    mutationFn: async (ordered: any[]) => {
-      await Promise.all(ordered.map((c, i) =>
-        supabase.from("service_category").update({ sort_order: i + 1 }).eq("id", c.id)
-      ));
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["service_categories", cid] }),
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = cats.findIndex((c: any) => c.id === active.id);
-    const newIndex = cats.findIndex((c: any) => c.id === over.id);
-    const next = arrayMove(cats as any[], oldIndex, newIndex);
-    qc.setQueryData(["service_categories", cid], next);
-    reorder.mutate(next);
-  }
-
-  return (
-    <div className="pt-4">
-      <div className="flex justify-end mb-3">
-        <Button onClick={() => { setEditing(null); setForm({ name: "", active: true }); setOpen(true); }}
-          className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90">
-          <Plus className="w-4 h-4 mr-1" /> Nova categoria
-        </Button>
-      </div>
-      <div className="rounded-md border bg-card">
-        {cats.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground text-center">Nenhuma categoria. Crie uma para organizar seus serviços.</p>
-        ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={(cats as any[]).map(c => c.id)} strategy={verticalListSortingStrategy}>
-              {(cats as any[]).map((cat) => (
-                <SortableCatRow key={cat.id} cat={cat}
-                  onEdit={() => { setEditing(cat); setForm({ name: cat.name, active: cat.active }); setOpen(true); }}
-                  onRemove={() => { if (confirm("Remover categoria?")) remove.mutate(cat.id); }}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
-        )}
-      </div>
-      <p className="text-xs text-muted-foreground mt-2">Arraste pelo ícone para reordenar.</p>
-
-      <FormDialog open={open} onOpenChange={setOpen} title={editing ? "Editar categoria" : "Nova categoria"}
-        saving={save.isPending} onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        <div><Label>Nome *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-        <div className="flex items-center justify-between"><Label>Ativo</Label><Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} /></div>
-      </FormDialog>
-    </div>
-  );
-}
-
-function SortableCatRow({ cat, onEdit, onRemove }: { cat: any; onEdit: () => void; onRemove: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id });
-  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-2 px-3 py-2 border-b last:border-b-0 bg-background">
-      <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground p-1">
-        <GripVertical className="w-4 h-4" />
-      </button>
-      <span className="text-xs text-muted-foreground w-6">#{cat.sort_order}</span>
-      <span className="flex-1 font-medium">{cat.name}</span>
-      {!cat.active && <span className="text-xs text-muted-foreground">inativa</span>}
-      <Button size="icon" variant="ghost" onClick={onEdit}><Pencil className="w-4 h-4" /></Button>
-      <Button size="icon" variant="ghost" onClick={onRemove}><Trash2 className="w-4 h-4 text-destructive" /></Button>
     </div>
   );
 }

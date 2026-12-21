@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentCompany } from "@/hooks/use-current-company";
 import { PageHeader } from "@/components/page-header";
@@ -11,82 +11,65 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Plus, Pencil, Trash2, Eye, Crown, Repeat, Sparkle } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatBRL } from "@/lib/format";
+import { isActiveStatus, statusInfo } from "@/lib/reservations";
+import { whatsappLink } from "@/lib/site";
 
-export const Route = createFileRoute("/app/hospedes")({ component: ClientesPage });
+export const Route = createFileRoute("/app/hospedes")({
+  head: () => ({ meta: [{ title: "Hóspedes — Cabanas Jireh" }, { name: "robots", content: "noindex" }] }),
+  component: HospedesPage,
+});
 
-const TAG_ICON: Record<string, any> = { vip: Crown, recorrente: Repeat, novo: Sparkle };
-const TAG_COLOR: Record<string, string> = {
-  vip: "bg-amber-100 text-amber-800",
-  recorrente: "bg-emerald-100 text-emerald-800",
-  novo: "bg-sky-100 text-sky-800",
-};
+const emptyForm = { name: "", phone: "", email: "", document: "", notes: "" };
 
-function ClientesPage() {
+function HospedesPage() {
   const { data: company } = useCurrentCompany();
   const cid = company?.id;
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", notes: "", tags: "" });
-  const [filter, setFilter] = useState<string>("all");
+  const [form, setForm] = useState(emptyForm);
   const [viewing, setViewing] = useState<any>(null);
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers", cid],
     enabled: !!cid,
-    queryFn: async () => (await supabase.from("customer").select("*").eq("company_id", cid!).order("name")).data ?? [],
+    queryFn: async () => (await supabase.from("customer").select("*").eq("company_id", cid!).order("name").order("id")).data ?? [],
   });
 
-  const { data: timeline = [] } = useQuery({
-    queryKey: ["customer-timeline", viewing?.id],
+  const { data: history = [] } = useQuery({
+    queryKey: ["reservas", "hospede", viewing?.id],
     enabled: !!viewing?.id,
     queryFn: async () =>
-      (await supabase.from("appointment").select("*").eq("customer_id", viewing.id)
-        .order("scheduled_at", { ascending: false })).data ?? [],
+      (await supabase.from("appointment").select("id, service_name, check_in, check_out, nights, price, status")
+        .eq("customer_id", viewing.id).eq("is_block", false).order("check_in", { ascending: false })).data ?? [],
   });
-
-  const filtered = useMemo(
-    () => filter === "all"
-      ? customers
-      : (customers as any[]).filter((c) => Array.isArray(c.tags) && c.tags.includes(filter)),
-    [customers, filter],
-  );
-
-  const counts = useMemo(() => {
-    const all = customers as any[];
-    const c = (t: string) => all.filter((x) => Array.isArray(x.tags) && x.tags.includes(t)).length;
-    return { all: all.length, vip: c("vip"), recorrente: c("recorrente"), novo: c("novo") };
-  }, [customers]);
+  const stays = (history as any[]).filter((h) => isActiveStatus(h.status));
+  const totalSpent = stays.reduce((s, h) => s + Number(h.price ?? 0), 0);
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!cid) throw new Error("Sem empresa");
-      const tags = form.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
-      const payload: any = { name: form.name, phone: form.phone, email: form.email || null, notes: form.notes || null, tags };
-      if (editing) {
-        const { error } = await supabase.from("customer").update(payload).eq("id", editing.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("customer").insert({ ...payload, company_id: cid });
-        if (error) throw error;
-      }
+      if (!cid) throw new Error("Empresa não encontrada");
+      const payload = {
+        name: form.name.trim(), phone: form.phone.trim(),
+        email: form.email || null, document: form.document || null, notes: form.notes || null,
+      };
+      const { error } = editing
+        ? await supabase.from("customer").update(payload).eq("id", editing.id)
+        : await supabase.from("customer").insert({ ...payload, company_id: cid });
+      if (error) throw error;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["customers", cid] });
-      setOpen(false); setEditing(null);
-      toast.success("Cliente salvo");
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["customers", cid] }); setOpen(false); toast.success("Hóspede salvo"); },
     onError: (e: any) => toast.error(e.message),
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("customer").delete().eq("id", id);
-      if (error) throw error;
+      if (error) throw new Error(error.code === "23503" ? "Este hóspede tem reservas e não pode ser excluído." : error.message);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["customers", cid] }); toast.success("Removido"); },
     onError: (e: any) => toast.error(e.message),
@@ -95,77 +78,36 @@ function ClientesPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Clientes"
-        description="Cadastro, tags e histórico"
-        action={
-          <Button
-            onClick={() => { setEditing(null); setForm({ name: "", phone: "", email: "", notes: "", tags: "" }); setOpen(true); }}
-            className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90"
-          >
-            <Plus className="w-4 h-4 mr-1" /> Novo cliente
-          </Button>
-        }
+        title="Hóspedes"
+        description="Cadastro, documentos e histórico de estadias"
+        action={<Button onClick={() => { setEditing(null); setForm(emptyForm); setOpen(true); }}><Plus className="w-4 h-4 mr-1" /> Novo hóspede</Button>}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {[
-          { v: "all", label: "Todos", c: counts.all },
-          { v: "vip", label: "VIP", c: counts.vip },
-          { v: "recorrente", label: "Recorrente", c: counts.recorrente },
-          { v: "novo", label: "Novo", c: counts.novo },
-        ].map((t) => (
-          <Button
-            key={t.v}
-            size="sm"
-            variant={filter === t.v ? "default" : "outline"}
-            onClick={() => setFilter(t.v)}
-            className={filter === t.v ? "bg-[var(--brand)] hover:bg-[var(--brand)]/90 text-white" : ""}
-          >
-            {t.label} <span className="ml-2 text-xs opacity-70">{t.c}</span>
-          </Button>
-        ))}
-      </div>
-
       <DataTable
-        data={filtered as any[]}
-        searchableKeys={["name", "phone", "email"]}
+        data={customers as any[]}
+        searchableKeys={["name", "phone", "email", "document"]}
+        emptyMessage="Nenhum hóspede cadastrado ainda."
         columns={[
           { key: "name", header: "Nome" },
-          { key: "phone", header: "Telefone" },
-          {
-            key: "tags", header: "Tags",
-            render: (r) => (
-              <div className="flex gap-1">
-                {(r.tags ?? []).map((t: string) => {
-                  const Icon = TAG_ICON[t];
-                  return (
-                    <Badge key={t} className={`${TAG_COLOR[t] ?? "bg-muted"} border-0 text-[10px]`}>
-                      {Icon && <Icon className="w-3 h-3 mr-1" />}{t}
-                    </Badge>
-                  );
-                })}
-              </div>
-            ),
-          },
-          { key: "total_appointments", header: "Atend." },
-          {
-            key: "last_appointment_at", header: "Último",
-            render: (r) => r.last_appointment_at ? format(parseISO(r.last_appointment_at), "dd/MM/yyyy") : "—",
-          },
+          { key: "phone", header: "WhatsApp" },
+          { key: "email", header: "E-mail", render: (r) => r.email || "—" },
+          { key: "document", header: "CPF/Documento", render: (r) => r.document || "—" },
           {
             key: "actions", header: "", className: "text-right",
             render: (r) => (
               <div className="flex gap-1 justify-end">
-                <Button size="icon" variant="ghost" onClick={() => setViewing(r)}><Eye className="w-4 h-4" /></Button>
-                <Button size="icon" variant="ghost" onClick={() => {
+                <Button size="icon" variant="ghost" asChild>
+                  <a href={whatsappLink(r.phone, `Olá ${r.name.split(" ")[0]}! Aqui é da Cabanas Jireh.`)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${r.name}`}>
+                    <MessageCircle className="w-4 h-4" />
+                  </a>
+                </Button>
+                <Button size="icon" variant="ghost" aria-label={`Ver histórico de ${r.name}`} onClick={() => setViewing(r)}><Eye className="w-4 h-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Editar ${r.name}`} onClick={() => {
                   setEditing(r);
-                  setForm({
-                    name: r.name, phone: r.phone, email: r.email ?? "", notes: r.notes ?? "",
-                    tags: Array.isArray(r.tags) ? r.tags.join(", ") : "",
-                  });
+                  setForm({ name: r.name, phone: r.phone, email: r.email ?? "", document: r.document ?? "", notes: r.notes ?? "" });
                   setOpen(true);
                 }}><Pencil className="w-4 h-4" /></Button>
-                <Button size="icon" variant="ghost" onClick={() => { if (confirm("Remover?")) remove.mutate(r.id); }}>
+                <Button size="icon" variant="ghost" aria-label={`Excluir ${r.name}`} onClick={() => { if (confirm("Excluir este hóspede?")) remove.mutate(r.id); }}>
                   <Trash2 className="w-4 h-4 text-destructive" />
                 </Button>
               </div>
@@ -174,59 +116,50 @@ function ClientesPage() {
         ]}
       />
 
-      <FormDialog
-        open={open} onOpenChange={setOpen}
-        title={editing ? "Editar cliente" : "Novo cliente"}
-        saving={save.isPending}
-        onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
-      >
-        <div><Label>Nome *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-        <div><Label>Telefone *</Label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-        <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-        <div>
-          <Label>Tags (separadas por vírgula)</Label>
-          <Input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="vip, recorrente, novo" />
-        </div>
-        <div><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+      <FormDialog open={open} onOpenChange={setOpen} title={editing ? "Editar hóspede" : "Novo hóspede"}
+        saving={save.isPending} onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <div><Label htmlFor="hs-name">Nome *</Label><Input id="hs-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+        <div><Label htmlFor="hs-phone">WhatsApp *</Label><Input id="hs-phone" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+        <div><Label htmlFor="hs-email">E-mail</Label><Input id="hs-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+        <div><Label htmlFor="hs-doc">CPF/Documento</Label><Input id="hs-doc" value={form.document} onChange={(e) => setForm({ ...form, document: e.target.value })} /></div>
+        <div><Label htmlFor="hs-notes">Observações</Label><Input id="hs-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
       </FormDialog>
 
       <Sheet open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
         <SheetContent className="sm:max-w-lg overflow-y-auto">
           <SheetHeader>
             <SheetTitle>{viewing?.name}</SheetTitle>
-            <SheetDescription>{viewing?.phone} {viewing?.email && `• ${viewing.email}`}</SheetDescription>
+            <SheetDescription>
+              {[viewing?.phone, viewing?.email, viewing?.document && `Doc.: ${viewing.document}`].filter(Boolean).join(" • ")}
+            </SheetDescription>
           </SheetHeader>
           {viewing && (
-            <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="px-4 pb-6 space-y-4">
+              <div className="grid grid-cols-2 gap-2 text-center">
                 <div className="p-2 rounded bg-muted/40">
-                  <p className="text-xs text-muted-foreground">Atendimentos</p>
-                  <p className="font-semibold">{viewing.total_appointments ?? 0}</p>
+                  <p className="text-xs text-muted-foreground">Estadias</p>
+                  <p className="font-semibold">{stays.length}</p>
                 </div>
                 <div className="p-2 rounded bg-muted/40">
-                  <p className="text-xs text-muted-foreground">Último</p>
-                  <p className="font-semibold text-xs">
-                    {viewing.last_appointment_at ? format(parseISO(viewing.last_appointment_at), "dd/MM/yy") : "—"}
-                  </p>
-                </div>
-                <div className="p-2 rounded bg-muted/40">
-                  <p className="text-xs text-muted-foreground">Status</p>
-                  <p className="font-semibold text-xs">{viewing.status ?? "—"}</p>
+                  <p className="text-xs text-muted-foreground">Total</p>
+                  <p className="font-semibold">{formatBRL(totalSpent)}</p>
                 </div>
               </div>
               <div>
-                <h4 className="text-sm font-semibold mb-2">Histórico de atendimentos</h4>
-                <div className="space-y-1.5 max-h-96 overflow-y-auto">
-                  {(timeline as any[]).length === 0 && <p className="text-sm text-muted-foreground">Sem registros.</p>}
-                  {(timeline as any[]).map((a) => (
-                    <div key={a.id} className="flex justify-between p-2 rounded border text-sm">
-                      <div>
-                        <div className="font-medium">{a.service_name}</div>
-                        <div className="text-xs text-muted-foreground">{a.professional_name}</div>
+                <h4 className="text-sm font-semibold mb-2">Histórico de reservas</h4>
+                <div className="space-y-1.5">
+                  {(history as any[]).length === 0 && <p className="text-sm text-muted-foreground">Sem reservas.</p>}
+                  {(history as any[]).map((a) => (
+                    <div key={a.id} className="flex justify-between gap-3 p-2 rounded border text-sm">
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{a.service_name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {a.check_in ? format(parseISO(a.check_in), "dd/MM/yy") : "—"} → {a.check_out ? format(parseISO(a.check_out), "dd/MM/yy") : "—"} · {a.nights ?? "—"}n
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xs">{format(parseISO(a.scheduled_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}</div>
-                        <Badge variant="outline" className="text-[10px]">{a.status}</Badge>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs font-medium">{formatBRL(Number(a.price ?? 0))}</div>
+                        <Badge className={`${statusInfo(a.status).cls} border-0 text-[10px]`}>{statusInfo(a.status).label}</Badge>
                       </div>
                     </div>
                   ))}

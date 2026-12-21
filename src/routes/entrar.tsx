@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { BedDouble as Scissors } from "lucide-react";
+import { TreePine } from "lucide-react";
 
 const searchSchema = z.object({
   tab: z.enum(["signin", "signup"]).optional().default("signin"),
@@ -74,14 +74,14 @@ function EntrarPage() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--surface)] px-4 py-10">
       <Link to="/" className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center">
-          <Scissors className="w-4 h-4 text-white" />
+          <TreePine className="w-4 h-4 text-white" />
         </div>
-        <span className="font-semibold tracking-tight">StayControl AI</span>
+        <span className="font-semibold tracking-tight">Cabanas Jireh</span>
       </Link>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Acessar sua conta</CardTitle>
-          <CardDescription>Gerencie sua pousada em um só lugar</CardDescription>
+          <CardDescription>Painel de gestão das acomodações e reservas</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue={tab}>

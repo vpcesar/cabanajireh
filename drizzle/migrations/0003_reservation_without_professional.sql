@@ -1,0 +1,1 @@
+ALTER TABLE public.appointment ALTER COLUMN professional_id DROP NOT NULL;

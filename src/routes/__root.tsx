@@ -75,18 +75,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "StayControl AI" },
-      { name: "description", content: "StayControl AI" },
-      { name: "author", content: "StayControl AI" },
-      { property: "og:title", content: "StayControl AI" },
-      { property: "og:description", content: "StayControl AI" },
+      { title: "Cabanas Jireh — Chalés e lofts em Piraí-RJ" },
+      { name: "description", content: "Chalés e lofts em Piraí-RJ. Reserve direto com a Cabanas Jireh, sem taxas de intermediários." },
+      { name: "author", content: "Cabanas Jireh" },
+      { property: "og:title", content: "Cabanas Jireh" },
+      { property: "og:description", content: "Chalés e lofts em Piraí-RJ. Reserve direto com a Cabanas Jireh, sem taxas de intermediários." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "StayControl AI" },
-      { name: "twitter:description", content: "StayControl AI" },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b5dfb921-d026-4191-94d7-02eb37a9b15f/id-preview-15ae2c4f--d08cd3ae-67a9-476f-b954-795eb5bcb449.lovable.app-1779654774963.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b5dfb921-d026-4191-94d7-02eb37a9b15f/id-preview-15ae2c4f--d08cd3ae-67a9-476f-b954-795eb5bcb449.lovable.app-1779654774963.png" },
+            { name: "twitter:title", content: "Cabanas Jireh" },
+      { name: "twitter:description", content: "Chalés e lofts em Piraí-RJ. Reserve direto com a Cabanas Jireh, sem taxas de intermediários." },
     ],
     links: [
       {
@@ -103,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>

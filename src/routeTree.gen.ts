@@ -16,12 +16,17 @@ import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
 import { Route as ResetSenhaRouteImport } from './routes/reset-senha'
 import { Route as TrocarSenhaRouteImport } from './routes/trocar-senha'
 import { Route as AppAcomodacoesRouteImport } from './routes/app.acomodacoes'
+import { Route as AppAgendaRouteImport } from './routes/app.agenda'
 import { Route as AppCalendarioRouteImport } from './routes/app.calendario'
+import { Route as AppClientesRouteImport } from './routes/app.clientes'
 import { Route as AppConfiguracoesRouteImport } from './routes/app.configuracoes'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppFinanceiroRouteImport } from './routes/app.financeiro'
 import { Route as AppHospedesRouteImport } from './routes/app.hospedes'
 import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
+import { Route as AppReservasRouteImport } from './routes/app.reservas'
+import { Route as AppServicosRouteImport } from './routes/app.servicos'
+import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as ReservarSlugRouteImport } from './routes/reservar.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,9 +64,19 @@ const AppAcomodacoesRoute = AppAcomodacoesRouteImport.update({
   path: '/acomodacoes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAgendaRoute = AppAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCalendarioRoute = AppCalendarioRouteImport.update({
   id: '/calendario',
   path: '/calendario',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientesRoute = AppClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
@@ -89,6 +104,21 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReservasRoute = AppReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppServicosRoute = AppServicosRouteImport.update({
+  id: '/servicos',
+  path: '/servicos',
+  getParentRoute: () => AppRoute,
+} as any)
+const CheckinTokenRoute = CheckinTokenRouteImport.update({
+  id: '/checkin/$token',
+  path: '/checkin/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReservarSlugRoute = ReservarSlugRouteImport.update({
   id: '/reservar/$slug',
   path: '/reservar/$slug',
@@ -103,12 +133,17 @@ export interface FileRoutesByFullPath {
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
   '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/agenda': typeof AppAgendaRoute
   '/app/calendario': typeof AppCalendarioRoute
+  '/app/clientes': typeof AppClientesRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/financeiro': typeof AppFinanceiroRoute
   '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reservas': typeof AppReservasRoute
+  '/app/servicos': typeof AppServicosRoute
+  '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRoutesByTo {
@@ -119,12 +154,17 @@ export interface FileRoutesByTo {
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
   '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/agenda': typeof AppAgendaRoute
   '/app/calendario': typeof AppCalendarioRoute
+  '/app/clientes': typeof AppClientesRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/financeiro': typeof AppFinanceiroRoute
   '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reservas': typeof AppReservasRoute
+  '/app/servicos': typeof AppServicosRoute
+  '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRoutesById {
@@ -136,12 +176,17 @@ export interface FileRoutesById {
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
   '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/agenda': typeof AppAgendaRoute
   '/app/calendario': typeof AppCalendarioRoute
+  '/app/clientes': typeof AppClientesRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/financeiro': typeof AppFinanceiroRoute
   '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reservas': typeof AppReservasRoute
+  '/app/servicos': typeof AppServicosRoute
+  '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRouteTypes {
@@ -154,12 +199,17 @@ export interface FileRouteTypes {
     | '/reset-senha'
     | '/trocar-senha'
     | '/app/acomodacoes'
+    | '/app/agenda'
     | '/app/calendario'
+    | '/app/clientes'
     | '/app/configuracoes'
     | '/app/dashboard'
     | '/app/financeiro'
     | '/app/hospedes'
     | '/app/onboarding'
+    | '/app/reservas'
+    | '/app/servicos'
+    | '/checkin/$token'
     | '/reservar/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -170,12 +220,17 @@ export interface FileRouteTypes {
     | '/reset-senha'
     | '/trocar-senha'
     | '/app/acomodacoes'
+    | '/app/agenda'
     | '/app/calendario'
+    | '/app/clientes'
     | '/app/configuracoes'
     | '/app/dashboard'
     | '/app/financeiro'
     | '/app/hospedes'
     | '/app/onboarding'
+    | '/app/reservas'
+    | '/app/servicos'
+    | '/checkin/$token'
     | '/reservar/$slug'
   id:
     | '__root__'
@@ -186,12 +241,17 @@ export interface FileRouteTypes {
     | '/reset-senha'
     | '/trocar-senha'
     | '/app/acomodacoes'
+    | '/app/agenda'
     | '/app/calendario'
+    | '/app/clientes'
     | '/app/configuracoes'
     | '/app/dashboard'
     | '/app/financeiro'
     | '/app/hospedes'
     | '/app/onboarding'
+    | '/app/reservas'
+    | '/app/servicos'
+    | '/checkin/$token'
     | '/reservar/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -202,6 +262,7 @@ export interface RootRouteChildren {
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
   ResetSenhaRoute: typeof ResetSenhaRoute
   TrocarSenhaRoute: typeof TrocarSenhaRoute
+  CheckinTokenRoute: typeof CheckinTokenRoute
   ReservarSlugRoute: typeof ReservarSlugRoute
 }
 
@@ -256,11 +317,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAcomodacoesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/agenda': {
+      id: '/app/agenda'
+      path: '/agenda'
+      fullPath: '/app/agenda'
+      preLoaderRoute: typeof AppAgendaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/calendario': {
       id: '/app/calendario'
       path: '/calendario'
       fullPath: '/app/calendario'
       preLoaderRoute: typeof AppCalendarioRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/clientes': {
+      id: '/app/clientes'
+      path: '/clientes'
+      fullPath: '/app/clientes'
+      preLoaderRoute: typeof AppClientesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/configuracoes': {
@@ -298,6 +373,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/reservas': {
+      id: '/app/reservas'
+      path: '/reservas'
+      fullPath: '/app/reservas'
+      preLoaderRoute: typeof AppReservasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/servicos': {
+      id: '/app/servicos'
+      path: '/servicos'
+      fullPath: '/app/servicos'
+      preLoaderRoute: typeof AppServicosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/checkin/$token': {
+      id: '/checkin/$token'
+      path: '/checkin/$token'
+      fullPath: '/checkin/$token'
+      preLoaderRoute: typeof CheckinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reservar/$slug': {
       id: '/reservar/$slug'
       path: '/reservar/$slug'
@@ -310,22 +406,30 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAcomodacoesRoute: typeof AppAcomodacoesRoute
+  AppAgendaRoute: typeof AppAgendaRoute
   AppCalendarioRoute: typeof AppCalendarioRoute
+  AppClientesRoute: typeof AppClientesRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
   AppHospedesRoute: typeof AppHospedesRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppReservasRoute: typeof AppReservasRoute
+  AppServicosRoute: typeof AppServicosRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAcomodacoesRoute: AppAcomodacoesRoute,
+  AppAgendaRoute: AppAgendaRoute,
   AppCalendarioRoute: AppCalendarioRoute,
+  AppClientesRoute: AppClientesRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
   AppHospedesRoute: AppHospedesRoute,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppReservasRoute: AppReservasRoute,
+  AppServicosRoute: AppServicosRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -337,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   EsqueciSenhaRoute: EsqueciSenhaRoute,
   ResetSenhaRoute: ResetSenhaRoute,
   TrocarSenhaRoute: TrocarSenhaRoute,
+  CheckinTokenRoute: CheckinTokenRoute,
   ReservarSlugRoute: ReservarSlugRoute,
 }
 export const routeTree = rootRouteImport

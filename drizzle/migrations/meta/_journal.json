@@ -22,6 +22,13 @@
       "when": 1797848804748,
       "tag": "0002_weekend_nights_and_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797848936650,
+      "tag": "0003_reservation_without_professional",
+      "breakpoints": true
     }
   ]
 }

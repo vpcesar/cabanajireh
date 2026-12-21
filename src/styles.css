@@ -63,16 +63,14 @@
 
 :root {
   --radius: 0.625rem;
-  /* StayControl AI brand tokens — pousada/hotel */
-  --brand: #0E7490;
-  --brand-light: #E0F2FE;
-  --brand-mid: #155E75;
+  /* Cabanas Jireh — ciano sereno #0891b2 (hsl 192 91% 36%) */
+  --brand: #0891b2;
+  --brand-light: #ECFEFF;
+  --brand-mid: #0E7490;
   --brand-foreground: #ffffff;
   --brand-accent: #F59E0B;
-  --brand-master: hsl(0 70% 35%);
-  --brand-master-foreground: #ffffff;
   --surface: hsl(40 20% 97%);
-  --sidebar-bg: hsl(220 20% 10%);
+  --sidebar-bg: hsl(195 50% 11%);
   --sidebar-bg-foreground: hsl(220 10% 90%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -80,7 +78,8 @@
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  /* #0891b2 = hsl(192 91% 36%) */
+  --primary: oklch(0.609 0.126 221.723);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
@@ -92,7 +91,7 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.609 0.126 221.723);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -155,7 +154,7 @@
 }
 
 /* ============================================================
- * Premium / Cinematic layer — BarbeiroPro Dashboards
+ * Premium / Cinematic layer — painel Cabanas Jireh
  * ============================================================ */
 :root {
   --brand-gold: hsl(42 78% 56%);
@@ -163,7 +162,7 @@
   --brand-rose: hsl(354 70% 58%);
   --brand-violet: hsl(265 65% 60%);
 
-  --gradient-brand: linear-gradient(135deg, hsl(200 55% 14%) 0%, hsl(200 45% 22%) 45%, hsl(195 40% 32%) 100%);
+  --gradient-brand: linear-gradient(135deg, hsl(192 91% 20%) 0%, hsl(192 91% 29%) 45%, hsl(190 85% 38%) 100%);
   --gradient-gold: linear-gradient(135deg, hsl(42 85% 58%) 0%, hsl(38 90% 50%) 50%, hsl(28 88% 48%) 100%);
   --gradient-emerald: linear-gradient(135deg, hsl(160 70% 35%) 0%, hsl(170 65% 42%) 100%);
   --gradient-rose: linear-gradient(135deg, hsl(354 75% 55%) 0%, hsl(340 75% 52%) 100%);
