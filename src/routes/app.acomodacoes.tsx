@@ -29,7 +29,7 @@ const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
 const emptyForm = {
   name: "", room_type: "chale", capacity: 2, price: 0, weekend_price: "" as string,
   description: "", amenities: "", rules: "", photos: [] as string[], active: true,
-  ical_url: "", lock_code: "",
+  lock_code: "",
 };
 
 function AcomodacoesPage() {
@@ -51,15 +51,15 @@ function AcomodacoesPage() {
 
   const openEdit = async (r: any) => {
     setEditing(r);
-    // Senha e link iCal ficam em tabela separada, só para a equipe logada
+    // A senha fica em tabela separada, só para a equipe logada
     const { data: secret } = await supabase.from("accommodation_secrets")
-      .select("lock_code, ical_url").eq("service_id", r.id).maybeSingle();
+      .select("lock_code").eq("service_id", r.id).maybeSingle();
     setForm({
       name: r.name, room_type: r.room_type ?? "chale", capacity: r.capacity ?? 2, price: Number(r.price),
       weekend_price: r.weekend_price == null ? "" : String(r.weekend_price),
       description: r.description ?? "", amenities: (r.amenities ?? []).join(", "), rules: r.rules ?? "",
       photos: r.photos ?? [], active: r.active,
-      ical_url: secret?.ical_url ?? "", lock_code: secret?.lock_code ?? "",
+      lock_code: secret?.lock_code ?? "",
     });
     setOpen(true);
   };
@@ -113,7 +113,7 @@ function AcomodacoesPage() {
       }
       const { error: secErr } = await supabase.from("accommodation_secrets").upsert({
         service_id: id!, company_id: cid,
-        lock_code: form.lock_code || null, ical_url: form.ical_url || null,
+        lock_code: form.lock_code || null,
       });
       if (secErr) throw secErr;
     },
@@ -235,8 +235,7 @@ function AcomodacoesPage() {
           </div>
         </div>
         <div className="rounded-md border bg-muted/30 p-3 space-y-3">
-          <p className="text-xs font-medium flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Dados privados — nunca aparecem no site</p>
-          <div><Label htmlFor="ac-ical">Link iCal de importação (Airbnb/Booking)</Label><Input id="ac-ical" type="url" value={form.ical_url} onChange={(e) => setForm({ ...form, ical_url: e.target.value })} placeholder="https://…/calendar.ics" /></div>
+          <p className="text-xs font-medium flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Dado privado — só é enviado ao hóspede quando o check-in digital é concluído</p>
           <div><Label htmlFor="ac-lock">Senha da fechadura</Label><Input id="ac-lock" value={form.lock_code} onChange={(e) => setForm({ ...form, lock_code: e.target.value })} autoComplete="off" /></div>
         </div>
         <div className="flex items-center justify-between">

@@ -26,6 +26,7 @@ import { Route as AppHospedesRouteImport } from './routes/app.hospedes'
 import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
 import { Route as AppReservasRouteImport } from './routes/app.reservas'
 import { Route as AppServicosRouteImport } from './routes/app.servicos'
+import { Route as AppSiteRouteImport } from './routes/app.site'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as ReservarSlugRouteImport } from './routes/reservar.$slug'
 
@@ -114,6 +115,11 @@ const AppServicosRoute = AppServicosRouteImport.update({
   path: '/servicos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSiteRoute = AppSiteRouteImport.update({
+  id: '/site',
+  path: '/site',
+  getParentRoute: () => AppRoute,
+} as any)
 const CheckinTokenRoute = CheckinTokenRouteImport.update({
   id: '/checkin/$token',
   path: '/checkin/$token',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reservas': typeof AppReservasRoute
   '/app/servicos': typeof AppServicosRoute
+  '/app/site': typeof AppSiteRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reservas': typeof AppReservasRoute
   '/app/servicos': typeof AppServicosRoute
+  '/app/site': typeof AppSiteRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reservas': typeof AppReservasRoute
   '/app/servicos': typeof AppServicosRoute
+  '/app/site': typeof AppSiteRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/app/onboarding'
     | '/app/reservas'
     | '/app/servicos'
+    | '/app/site'
     | '/checkin/$token'
     | '/reservar/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/app/onboarding'
     | '/app/reservas'
     | '/app/servicos'
+    | '/app/site'
     | '/checkin/$token'
     | '/reservar/$slug'
   id:
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/app/onboarding'
     | '/app/reservas'
     | '/app/servicos'
+    | '/app/site'
     | '/checkin/$token'
     | '/reservar/$slug'
   fileRoutesById: FileRoutesById
@@ -387,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppServicosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/site': {
+      id: '/app/site'
+      path: '/site'
+      fullPath: '/app/site'
+      preLoaderRoute: typeof AppSiteRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/checkin/$token': {
       id: '/checkin/$token'
       path: '/checkin/$token'
@@ -416,6 +435,7 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppReservasRoute: typeof AppReservasRoute
   AppServicosRoute: typeof AppServicosRoute
+  AppSiteRoute: typeof AppSiteRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -430,6 +450,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppReservasRoute: AppReservasRoute,
   AppServicosRoute: AppServicosRoute,
+  AppSiteRoute: AppSiteRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

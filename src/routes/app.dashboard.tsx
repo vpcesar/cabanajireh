@@ -13,6 +13,8 @@ import { addDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth } f
 import { ptBR } from "date-fns/locale";
 import { formatBRL } from "@/lib/format";
 import { isActiveStatus, statusInfo } from "@/lib/reservations";
+import { AiAssistant } from "@/components/ai-assistant";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/app/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Cabanas Jireh" }, { name: "robots", content: "noindex" }] }),
@@ -26,7 +28,7 @@ function Dashboard() {
   const cid = company?.id;
   const { data: rooms = [] } = useRooms(cid);
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["dashboard", cid],
     enabled: !!cid,
     queryFn: async () => {
@@ -77,10 +79,20 @@ function Dashboard() {
       <PageHeader
         title="Dashboard"
         description={`Resumo de ${monthLabel}`}
-        action={<Link to="/app/calendario"><Button>Abrir calendário <ArrowRight className="w-4 h-4 ml-1" /></Button></Link>}
+        action={
+          <div className="flex gap-2">
+            <AiAssistant companyId={cid} />
+            <Link to="/app/calendario"><Button>Abrir calendário <ArrowRight className="w-4 h-4 ml-1" /></Button></Link>
+          </div>
+        }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {isLoading && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true" aria-label="Carregando indicadores">
+          {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+        </div>
+      )}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ${isLoading ? "hidden" : ""}`}>
         <KpiCard variant="cinematic" tone="emerald" label="Receita confirmada" value={formatBRL(data?.revenue ?? 0)} hint="check-ins deste mês" icon={TrendingUp} />
         <KpiCard variant="cinematic" tone="brand" label="Reservas no mês" value={String(data?.reservations ?? 0)} icon={CalendarCheck} />
         <KpiCard variant="cinematic" tone="gold" label="Aguardando pagamento" value={String(data?.pending ?? 0)} hint="reservas pendentes" icon={Clock} />

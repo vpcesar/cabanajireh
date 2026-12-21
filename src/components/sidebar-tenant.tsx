@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
-  LayoutDashboard, CalendarDays, CalendarCheck, Users, Home, DollarSign, Settings, LogOut, TreePine,
+  LayoutDashboard, CalendarDays, CalendarCheck, Users, Home, DollarSign, Settings, LogOut, TreePine, Globe,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { SITE_NAME } from "@/lib/site";
@@ -12,6 +12,7 @@ const ITEMS = [
   { to: "/app/reservas", label: "Reservas", icon: CalendarCheck },
   { to: "/app/hospedes", label: "Hóspedes", icon: Users },
   { to: "/app/financeiro", label: "Financeiro", icon: DollarSign },
+  { to: "/app/site", label: "Landing Page", icon: Globe },
   { to: "/app/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
 

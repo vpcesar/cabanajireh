@@ -8,5 +8,6 @@
 - [x] Diária de fim de semana nas noites de sexta, sábado e domingo
 - [x] Senhas de fechadura em tabela separada, fora do acesso público
 - [x] Rota pública /checkin/$token preparada
-- [ ] Conversa de check-in por IA (a rota está pronta; aguarda o pedido de implementação)
-- [ ] Importação automática dos calendários iCal (o link já é guardado; aguarda o pedido de implementação)
+- [x] Editor da landing page no painel (/app/site) com conteúdo salvo no banco
+- [x] Check-in conversacional por IA em /checkin/$token (coleta documento, horário e placa; libera regras e senha)
+- [x] Assistente IA em Reservas e Dashboard (resumos, mensagens de WhatsApp, respostas a dúvidas)

@@ -9,7 +9,8 @@ import { DataTable } from "@/components/data-table";
 import { ReservationDialog, type ReservationDraft } from "@/components/reservation-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, MessageCircle, Link2 } from "lucide-react";
+import { Plus, Pencil, MessageCircle, Link2, Sparkles } from "lucide-react";
+import { AiAssistant } from "@/components/ai-assistant";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { formatBRL } from "@/lib/format";
@@ -30,6 +31,7 @@ function ReservasPage() {
   const [filter, setFilter] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [draft, setDraft] = useState<ReservationDraft | null>(null);
+  const [aiFor, setAiFor] = useState<{ id: string } | null>(null);
   const { data: rooms = [] } = useRooms(cid);
 
   const { data: reservas = [] } = useQuery({
@@ -72,7 +74,12 @@ function ReservasPage() {
       <PageHeader
         title="Reservas"
         description="Acompanhe pagamentos, confirme e conclua o check-in"
-        action={<Button onClick={() => { setDraft({}); setDialogOpen(true); }} disabled={!rooms.length}><Plus className="w-4 h-4 mr-1" /> Nova reserva</Button>}
+        action={
+          <div className="flex gap-2">
+            <AiAssistant companyId={cid} openFor={aiFor} />
+            <Button onClick={() => { setDraft({}); setDialogOpen(true); }} disabled={!rooms.length}><Plus className="w-4 h-4 mr-1" /> Nova reserva</Button>
+          </div>
+        }
       />
 
       <div className="flex flex-wrap gap-2">
@@ -92,6 +99,11 @@ function ReservasPage() {
               <div>
                 <div className="font-medium">{r.customer_name}</div>
                 <div className="text-xs text-muted-foreground">{r.customer_phone}{r.source === "online" ? " · pelo site" : ""}</div>
+                {(r.arrival_time || r.vehicle_plate || r.guest_document) && (
+                  <div className="text-xs text-muted-foreground">
+                    {[r.arrival_time && `chegada ${r.arrival_time}`, r.vehicle_plate && `placa ${r.vehicle_plate}`, r.guest_document && `doc. ${r.guest_document}`].filter(Boolean).join(" · ")}
+                  </div>
+                )}
               </div>
             ),
           },
@@ -126,6 +138,7 @@ function ReservasPage() {
                     </a>
                   </Button>
                 )}
+                <Button size="icon" variant="ghost" aria-label={`Gerar mensagem com IA para ${r.customer_name}`} onClick={() => setAiFor({ id: r.id })}><Sparkles className="w-4 h-4 text-primary" /></Button>
                 <Button size="icon" variant="ghost" aria-label="Copiar link de check-in" onClick={() => copyCheckin(r.checkin_token)}><Link2 className="w-4 h-4" /></Button>
                 <Button size="icon" variant="ghost" aria-label={`Editar reserva de ${r.customer_name}`} onClick={() => { setDraft(r); setDialogOpen(true); }}><Pencil className="w-4 h-4" /></Button>
               </div>

@@ -29,6 +29,13 @@
       "when": 1797848936650,
       "tag": "0003_reservation_without_professional",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797851022565,
+      "tag": "0004_landing_content_and_checkin_data",
+      "breakpoints": true
     }
   ]
 }

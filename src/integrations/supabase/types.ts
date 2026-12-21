@@ -87,8 +87,10 @@ export type Database = {
       }
       appointment: {
         Row: {
+          arrival_time: string | null
           check_in: string | null
           check_out: string | null
+          checkin_completed_at: string | null
           checkin_token: string
           company_id: string
           completed_at: string | null
@@ -96,6 +98,7 @@ export type Database = {
           customer_id: string | null
           customer_name: string | null
           customer_phone: string | null
+          guest_document: string | null
           guests: number | null
           id: string
           is_block: boolean
@@ -110,11 +113,15 @@ export type Database = {
           source: Database["public"]["Enums"]["appointment_source"]
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
+          vehicle_declined: boolean
+          vehicle_plate: string | null
         }
         ComputedFields: never
         Insert: {
+          arrival_time?: string | null
           check_in?: string | null
           check_out?: string | null
+          checkin_completed_at?: string | null
           checkin_token?: string
           company_id: string
           completed_at?: string | null
@@ -122,6 +129,7 @@ export type Database = {
           customer_id?: string | null
           customer_name?: string | null
           customer_phone?: string | null
+          guest_document?: string | null
           guests?: number | null
           id?: string
           is_block?: boolean
@@ -136,10 +144,14 @@ export type Database = {
           source?: Database["public"]["Enums"]["appointment_source"]
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
+          vehicle_declined?: boolean
+          vehicle_plate?: string | null
         }
         Update: {
+          arrival_time?: string | null
           check_in?: string | null
           check_out?: string | null
+          checkin_completed_at?: string | null
           checkin_token?: string
           company_id?: string
           completed_at?: string | null
@@ -147,6 +159,7 @@ export type Database = {
           customer_id?: string | null
           customer_name?: string | null
           customer_phone?: string | null
+          guest_document?: string | null
           guests?: number | null
           id?: string
           is_block?: boolean
@@ -161,6 +174,8 @@ export type Database = {
           source?: Database["public"]["Enums"]["appointment_source"]
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
+          vehicle_declined?: boolean
+          vehicle_plate?: string | null
         }
         Relationships: [
           {
@@ -203,6 +218,7 @@ export type Database = {
           email_contato: string | null
           endereco: Json | null
           id: string
+          landing: NonNullable<Json>
           logo_url: string | null
           name: string
           nome_fantasia: string | null
@@ -233,6 +249,7 @@ export type Database = {
           email_contato?: string | null
           endereco?: Json | null
           id?: string
+          landing?: NonNullable<Json>
           logo_url?: string | null
           name: string
           nome_fantasia?: string | null
@@ -262,6 +279,7 @@ export type Database = {
           email_contato?: string | null
           endereco?: Json | null
           id?: string
+          landing?: NonNullable<Json>
           logo_url?: string | null
           name?: string
           nome_fantasia?: string | null

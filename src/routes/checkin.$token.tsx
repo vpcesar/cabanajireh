@@ -1,18 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TreePine, Send, Bot } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TreePine, Send, Bot, KeyRound, Copy, ScrollText } from "lucide-react";
+import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { statusInfo } from "@/lib/reservations";
 import { whatsappLink } from "@/lib/site";
+import { getCheckinAccess, sendCheckinMessage } from "@/lib/checkin.functions";
 
-// Check-in por link individual. A conversa com IA será ligada aqui;
-// a senha da fechadura nunca é devolvida por esta consulta pública.
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
@@ -35,9 +38,33 @@ interface CheckinInfo {
   company_name: string;
   whatsapp: string | null;
 }
+interface ChatMessage { role: "user" | "assistant"; content: string }
+interface Access { rules: string | null; lockCode: string | null }
+
+function greetingFor(info: CheckinInfo): string {
+  switch (info.status) {
+    case "pendente":
+      return `Olá, ${info.guest_first_name}! Que bom ter você por aqui. Sua reserva ainda aguarda a confirmação do pagamento — assim que ela for confirmada, o check-in digital é liberado nesta mesma página.`;
+    case "confirmada":
+      return `Olá, ${info.guest_first_name}! Sua reserva no ${info.accommodation} está confirmada. Vamos fazer seu check-in em poucos passos. Para começar, qual é o CPF (ou outro documento) do titular da reserva?`;
+    case "checkin_concluido":
+      return `Olá, ${info.guest_first_name}! Seu check-in já está concluído. As regras e a senha de acesso estão logo abaixo.`;
+    default:
+      return `Olá, ${info.guest_first_name}. Esta reserva não está ativa. Se precisar de ajuda, fale com a gente pelo WhatsApp.`;
+  }
+}
 
 function CheckinPage() {
   const { token } = Route.useParams();
+  const qc = useQueryClient();
+  const sendFn = useServerFn(sendCheckinMessage);
+  const accessFn = useServerFn(getCheckinAccess);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+  const [access, setAccess] = useState<Access | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ["checkin", token],
     retry: false,
@@ -48,7 +75,63 @@ function CheckinPage() {
     },
   });
 
-  if (isLoading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Carregando…</div>;
+  // Check-in já concluído: busca regras e senha (o servidor só devolve nesse status)
+  const savedAccess = useQuery({
+    queryKey: ["checkin-access", token],
+    enabled: data?.status === "checkin_concluido",
+    retry: false,
+    queryFn: () => accessFn({ data: { token } }),
+  });
+
+  useEffect(() => {
+    if (data && messages.length === 0) {
+      setStatus(data.status);
+      setMessages([{ role: "assistant", content: greetingFor(data) }]);
+    }
+  }, [data, messages.length]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, access]);
+
+  const send = useMutation({
+    mutationFn: (message: string) => sendFn({ data: { token, message, history: messages.slice(-12) } }),
+    onSuccess: (res) => {
+      setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
+      setStatus(res.status);
+      if (res.access) {
+        setAccess(res.access);
+        toast.success("Check-in concluído!");
+        qc.invalidateQueries({ queryKey: ["checkin", token] });
+      }
+      if (!res.ok) toast.error("Não consegui processar sua mensagem. Tente novamente.");
+    },
+    onError: () => {
+      setMessages((m) => [...m, { role: "assistant", content: "Tive um problema para responder agora. Pode enviar de novo?" }]);
+      toast.error("Falha ao enviar a mensagem.");
+    },
+  });
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || send.isPending) return;
+    setMessages((m) => [...m, { role: "user", content: text }]);
+    setDraft("");
+    send.mutate(text);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--surface)] p-4" aria-busy="true" aria-label="Carregando check-in">
+        <div className="max-w-2xl mx-auto space-y-4">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-16 w-3/4" />
+        </div>
+      </div>
+    );
+  }
 
   if (!data) {
     return (
@@ -62,13 +145,19 @@ function CheckinPage() {
     );
   }
 
-  const st = statusInfo(data.status);
-  const greeting =
-    data.status === "cancelada"
-      ? `Olá, ${data.guest_first_name}. Esta reserva foi cancelada. Se precisar de ajuda, fale com a gente pelo WhatsApp.`
-      : data.status === "pendente"
-        ? `Olá, ${data.guest_first_name}! Sua reserva ainda aguarda a confirmação do pagamento. Assim que for confirmada, o check-in fica liberado por aqui.`
-        : `Olá, ${data.guest_first_name}! Sua reserva no ${data.accommodation} está confirmada. Em breve você fará todo o check-in por esta conversa.`;
+  const currentStatus = status ?? data.status;
+  const st = statusInfo(currentStatus);
+  const shownAccess = access ?? savedAccess.data ?? null;
+  const canChat = currentStatus === "confirmada";
+
+  const copyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success("Senha copiada");
+    } catch {
+      toast.error("Não foi possível copiar a senha");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--surface)] flex flex-col">
@@ -97,10 +186,51 @@ function CheckinPage() {
           </CardContent>
         </Card>
 
-        <div className="flex gap-2 items-start">
-          <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center shrink-0"><Bot className="w-4 h-4 text-primary" /></div>
-          <div className="bg-card border rounded-2xl rounded-tl-sm px-4 py-3 text-sm max-w-[85%]">{greeting}</div>
+        <div className="space-y-3" role="log" aria-live="polite" aria-label="Conversa de check-in">
+          {messages.map((m, i) =>
+            m.role === "assistant" ? (
+              <div key={i} className="flex gap-2 items-start">
+                <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center shrink-0"><Bot className="w-4 h-4 text-primary" /></div>
+                <div className="bg-card border rounded-2xl rounded-tl-sm px-4 py-3 text-sm max-w-[85%] whitespace-pre-line">{m.content}</div>
+              </div>
+            ) : (
+              <div key={i} className="flex justify-end">
+                <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm px-4 py-3 text-sm max-w-[85%] whitespace-pre-line">{m.content}</div>
+              </div>
+            ),
+          )}
+          {send.isPending && (
+            <div className="flex gap-2 items-start" aria-label="Assistente digitando">
+              <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center shrink-0"><Bot className="w-4 h-4 text-primary" /></div>
+              <Skeleton className="h-11 w-48 rounded-2xl" />
+            </div>
+          )}
         </div>
+
+        {savedAccess.isLoading && <Skeleton className="h-32 w-full" />}
+        {shownAccess && (
+          <Card className="border-primary/40" data-testid="checkin-access">
+            <CardContent className="p-4 space-y-4 text-sm">
+              {shownAccess.rules && (
+                <div>
+                  <p className="font-semibold flex items-center gap-1.5"><ScrollText className="w-4 h-4 text-primary" /> Regras da acomodação</p>
+                  <p className="text-muted-foreground whitespace-pre-line mt-1">{shownAccess.rules}</p>
+                </div>
+              )}
+              <div>
+                <p className="font-semibold flex items-center gap-1.5"><KeyRound className="w-4 h-4 text-primary" /> Senha de acesso</p>
+                {shownAccess.lockCode ? (
+                  <div className="flex items-center gap-3 mt-2">
+                    <span data-testid="lock-code" className="font-mono text-2xl font-bold tracking-widest select-all">{shownAccess.lockCode}</span>
+                    <Button type="button" size="sm" variant="outline" onClick={() => copyCode(shownAccess.lockCode!)}><Copy className="w-4 h-4 mr-1" /> Copiar</Button>
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground mt-1">A senha será enviada pela nossa equipe no WhatsApp.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {data.whatsapp && (
           <Button asChild variant="outline" className="w-full">
@@ -109,12 +239,17 @@ function CheckinPage() {
             </a>
           </Button>
         )}
+        <div ref={endRef} />
       </main>
 
-      <footer className="border-t bg-card">
-        <form className="max-w-2xl mx-auto px-4 py-3 flex gap-2" onSubmit={(e) => e.preventDefault()}>
-          <Input disabled placeholder="O assistente de check-in estará disponível em breve" aria-label="Mensagem" />
-          <Button type="submit" size="icon" disabled aria-label="Enviar"><Send className="w-4 h-4" /></Button>
+      <footer className="border-t bg-card sticky bottom-0">
+        <form className="max-w-2xl mx-auto px-4 py-3 flex gap-2" onSubmit={submit}>
+          <Input
+            value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000}
+            disabled={!canChat || send.isPending} aria-label="Mensagem"
+            placeholder={canChat ? "Escreva sua resposta…" : currentStatus === "pendente" ? "Disponível após a confirmação do pagamento" : "Check-in encerrado"}
+          />
+          <Button type="submit" size="icon" disabled={!canChat || send.isPending || !draft.trim()} aria-label="Enviar"><Send className="w-4 h-4" /></Button>
         </form>
       </footer>
     </div>
