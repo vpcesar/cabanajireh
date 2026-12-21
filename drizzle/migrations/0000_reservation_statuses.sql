@@ -1,0 +1,4 @@
+ALTER TYPE public.appointment_status ADD VALUE IF NOT EXISTS 'pendente';
+ALTER TYPE public.appointment_status ADD VALUE IF NOT EXISTS 'confirmada';
+ALTER TYPE public.appointment_status ADD VALUE IF NOT EXISTS 'checkin_concluido';
+ALTER TYPE public.appointment_status ADD VALUE IF NOT EXISTS 'cancelada';

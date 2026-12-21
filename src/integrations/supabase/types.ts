@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      accommodation_secrets: {
+        Row: {
+          company_id: string
+          created_at: string
+          ical_url: string | null
+          lock_code: string | null
+          service_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          ical_url?: string | null
+          lock_code?: string | null
+          service_id: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          ical_url?: string | null
+          lock_code?: string | null
+          service_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accommodation_secrets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accommodation_secrets_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: true
+            referencedRelation: "service"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_config: {
         Row: {
           app_name: string
@@ -46,13 +89,16 @@ export type Database = {
         Row: {
           check_in: string | null
           check_out: string | null
+          checkin_token: string
           company_id: string
           completed_at: string | null
           created_at: string
           customer_id: string | null
           customer_name: string | null
           customer_phone: string | null
+          guests: number | null
           id: string
+          is_block: boolean
           nights: number | null
           notes: string | null
           price: number | null
@@ -69,19 +115,22 @@ export type Database = {
         Insert: {
           check_in?: string | null
           check_out?: string | null
+          checkin_token?: string
           company_id: string
           completed_at?: string | null
           created_at?: string
           customer_id?: string | null
           customer_name?: string | null
           customer_phone?: string | null
+          guests?: number | null
           id?: string
+          is_block?: boolean
           nights?: number | null
           notes?: string | null
           price?: number | null
           professional_id: string
           professional_name?: string | null
-          scheduled_at: string
+          scheduled_at?: string
           service_id: string
           service_name?: string | null
           source?: Database["public"]["Enums"]["appointment_source"]
@@ -91,13 +140,16 @@ export type Database = {
         Update: {
           check_in?: string | null
           check_out?: string | null
+          checkin_token?: string
           company_id?: string
           completed_at?: string | null
           created_at?: string
           customer_id?: string | null
           customer_name?: string | null
           customer_phone?: string | null
+          guests?: number | null
           id?: string
+          is_block?: boolean
           nights?: number | null
           notes?: string | null
           price?: number | null
@@ -156,6 +208,8 @@ export type Database = {
           nome_fantasia: string | null
           onboarding_concluido: boolean
           onboarding_step: number
+          pix_holder: string | null
+          pix_key: string | null
           plano: Database["public"]["Enums"]["plano_type"]
           primary_color: string | null
           proximo_vencimento: string | null
@@ -184,6 +238,8 @@ export type Database = {
           nome_fantasia?: string | null
           onboarding_concluido?: boolean
           onboarding_step?: number
+          pix_holder?: string | null
+          pix_key?: string | null
           plano?: Database["public"]["Enums"]["plano_type"]
           primary_color?: string | null
           proximo_vencimento?: string | null
@@ -211,6 +267,8 @@ export type Database = {
           nome_fantasia?: string | null
           onboarding_concluido?: boolean
           onboarding_step?: number
+          pix_holder?: string | null
+          pix_key?: string | null
           plano?: Database["public"]["Enums"]["plano_type"]
           primary_color?: string | null
           proximo_vencimento?: string | null
@@ -287,6 +345,7 @@ export type Database = {
         Row: {
           company_id: string
           created_at: string
+          document: string | null
           email: string | null
           id: string
           last_appointment_at: string | null
@@ -302,6 +361,7 @@ export type Database = {
         Insert: {
           company_id: string
           created_at?: string
+          document?: string | null
           email?: string | null
           id?: string
           last_appointment_at?: string | null
@@ -316,6 +376,7 @@ export type Database = {
         Update: {
           company_id?: string
           created_at?: string
+          document?: string | null
           email?: string | null
           id?: string
           last_appointment_at?: string | null
@@ -528,6 +589,7 @@ export type Database = {
       service: {
         Row: {
           active: boolean
+          amenities: string[]
           capacity: number
           category_id: string | null
           company_id: string
@@ -537,13 +599,17 @@ export type Database = {
           featured: boolean
           id: string
           name: string
+          photos: string[]
           price: number
           room_type: string | null
+          rules: string | null
           updated_at: string
+          weekend_price: number | null
         }
         ComputedFields: never
         Insert: {
           active?: boolean
+          amenities?: string[]
           capacity?: number
           category_id?: string | null
           company_id: string
@@ -553,12 +619,16 @@ export type Database = {
           featured?: boolean
           id?: string
           name: string
+          photos?: string[]
           price?: number
           room_type?: string | null
+          rules?: string | null
           updated_at?: string
+          weekend_price?: number | null
         }
         Update: {
           active?: boolean
+          amenities?: string[]
           capacity?: number
           category_id?: string | null
           company_id?: string
@@ -568,9 +638,12 @@ export type Database = {
           featured?: boolean
           id?: string
           name?: string
+          photos?: string[]
           price?: number
           room_type?: string | null
+          rules?: string | null
           updated_at?: string
+          weekend_price?: number | null
         }
         Relationships: [
           {
@@ -659,9 +732,36 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      create_public_reservation: {
+        Args: {
+          _check_in: string
+          _check_out: string
+          _document?: string
+          _email?: string
+          _guests: number
+          _name: string
+          _phone: string
+          _service_id: string
+          _slug: string
+        }
+        Returns: Json
+      }
       current_company_id: { Args: Record<PropertyKey, never>; Returns: string }
+      get_checkin_by_token: { Args: { _token: string }; Returns: Json }
       has_company_access: { Args: { _company_id: string }; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      public_booked_ranges: {
+        Args: { _slug: string }
+        Returns: {
+          check_in: string
+          check_out: string
+          service_id: string
+        }[]
+      }
+      quote_stay: {
+        Args: { _check_in: string; _check_out: string; _service_id: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "super_admin"
@@ -675,6 +775,10 @@ export type Database = {
         | "nao_compareceu"
         | "em_atendimento"
         | "faltou"
+        | "pendente"
+        | "confirmada"
+        | "checkin_concluido"
+        | "cancelada"
       ciclo_type: "mensal" | "anual"
       commission_type: "percent" | "fixed"
       customer_status: "active" | "inactive" | "vip"
@@ -827,6 +931,10 @@ export const Constants = {
         "nao_compareceu",
         "em_atendimento",
         "faltou",
+        "pendente",
+        "confirmada",
+        "checkin_concluido",
+        "cancelada",
       ],
       ciclo_type: ["mensal", "anual"],
       commission_type: ["percent", "fixed"],

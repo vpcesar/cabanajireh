@@ -27,7 +27,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-export const Route = createFileRoute("/app/servicos")({ component: ServicosPage });
+export const Route = createFileRoute("/app/acomodacoes")({ component: ServicosPage });
 
 function ServicosPage() {
   const { data: company } = useCurrentCompany();

@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-export const Route = createFileRoute("/app/clientes")({ component: ClientesPage });
+export const Route = createFileRoute("/app/hospedes")({ component: ClientesPage });
 
 const TAG_ICON: Record<string, any> = { vip: Crown, recorrente: Repeat, novo: Sparkle };
 const TAG_COLOR: Record<string, string> = {

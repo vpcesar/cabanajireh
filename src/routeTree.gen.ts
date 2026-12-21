@@ -11,38 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
-import { Route as DemoRouteImport } from './routes/demo'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
-import { Route as MasterRouteImport } from './routes/master'
 import { Route as ResetSenhaRouteImport } from './routes/reset-senha'
 import { Route as TrocarSenhaRouteImport } from './routes/trocar-senha'
-import { Route as AgendarSlugRouteImport } from './routes/agendar.$slug'
-import { Route as AppAgendaRouteImport } from './routes/app.agenda'
-import { Route as AppAigrowthRouteImport } from './routes/app.aigrowth'
-import { Route as AppClientesRouteImport } from './routes/app.clientes'
+import { Route as AppAcomodacoesRouteImport } from './routes/app.acomodacoes'
+import { Route as AppCalendarioRouteImport } from './routes/app.calendario'
 import { Route as AppConfiguracoesRouteImport } from './routes/app.configuracoes'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
-import { Route as AppEquipeRouteImport } from './routes/app.equipe'
 import { Route as AppFinanceiroRouteImport } from './routes/app.financeiro'
+import { Route as AppHospedesRouteImport } from './routes/app.hospedes'
 import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
-import { Route as AppProfissionaisRouteImport } from './routes/app.profissionais'
-import { Route as AppRelatoriosRouteImport } from './routes/app.relatorios'
-import { Route as AppServicosRouteImport } from './routes/app.servicos'
-import { Route as DemoAgendaRouteImport } from './routes/demo.agenda'
-import { Route as DemoAigrowthRouteImport } from './routes/demo.aigrowth'
-import { Route as DemoClientesRouteImport } from './routes/demo.clientes'
-import { Route as DemoConfiguracoesRouteImport } from './routes/demo.configuracoes'
-import { Route as DemoDashboardRouteImport } from './routes/demo.dashboard'
-import { Route as DemoEquipeRouteImport } from './routes/demo.equipe'
-import { Route as DemoFinanceiroRouteImport } from './routes/demo.financeiro'
-import { Route as DemoProfissionaisRouteImport } from './routes/demo.profissionais'
-import { Route as DemoRelatoriosRouteImport } from './routes/demo.relatorios'
-import { Route as DemoServicosRouteImport } from './routes/demo.servicos'
-import { Route as MasterConfiguracoesRouteImport } from './routes/master.configuracoes'
-import { Route as MasterListaBarbeariasRouteImport } from './routes/master.listaBarbearias'
-import { Route as MasterNovaBarbeariaRouteImport } from './routes/master.novaBarbearia'
-import { Route as MasterPainelRouteImport } from './routes/master.painel'
 import { Route as ReservarSlugRouteImport } from './routes/reservar.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -55,11 +34,6 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DemoRoute = DemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
@@ -68,11 +42,6 @@ const EntrarRoute = EntrarRouteImport.update({
 const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
   id: '/esqueci-senha',
   path: '/esqueci-senha',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MasterRoute = MasterRouteImport.update({
-  id: '/master',
-  path: '/master',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetSenhaRoute = ResetSenhaRouteImport.update({
@@ -85,24 +54,14 @@ const TrocarSenhaRoute = TrocarSenhaRouteImport.update({
   path: '/trocar-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AgendarSlugRoute = AgendarSlugRouteImport.update({
-  id: '/agendar/$slug',
-  path: '/agendar/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppAgendaRoute = AppAgendaRouteImport.update({
-  id: '/agenda',
-  path: '/agenda',
+const AppAcomodacoesRoute = AppAcomodacoesRouteImport.update({
+  id: '/acomodacoes',
+  path: '/acomodacoes',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAigrowthRoute = AppAigrowthRouteImport.update({
-  id: '/aigrowth',
-  path: '/aigrowth',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppClientesRoute = AppClientesRouteImport.update({
-  id: '/clientes',
-  path: '/clientes',
+const AppCalendarioRoute = AppCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
@@ -115,105 +74,20 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEquipeRoute = AppEquipeRouteImport.update({
-  id: '/equipe',
-  path: '/equipe',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHospedesRoute = AppHospedesRouteImport.update({
+  id: '/hospedes',
+  path: '/hospedes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AppRoute,
-} as any)
-const AppProfissionaisRoute = AppProfissionaisRouteImport.update({
-  id: '/profissionais',
-  path: '/profissionais',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRelatoriosRoute = AppRelatoriosRouteImport.update({
-  id: '/relatorios',
-  path: '/relatorios',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppServicosRoute = AppServicosRouteImport.update({
-  id: '/servicos',
-  path: '/servicos',
-  getParentRoute: () => AppRoute,
-} as any)
-const DemoAgendaRoute = DemoAgendaRouteImport.update({
-  id: '/agenda',
-  path: '/agenda',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoAigrowthRoute = DemoAigrowthRouteImport.update({
-  id: '/aigrowth',
-  path: '/aigrowth',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoClientesRoute = DemoClientesRouteImport.update({
-  id: '/clientes',
-  path: '/clientes',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoConfiguracoesRoute = DemoConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoDashboardRoute = DemoDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoEquipeRoute = DemoEquipeRouteImport.update({
-  id: '/equipe',
-  path: '/equipe',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoFinanceiroRoute = DemoFinanceiroRouteImport.update({
-  id: '/financeiro',
-  path: '/financeiro',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoProfissionaisRoute = DemoProfissionaisRouteImport.update({
-  id: '/profissionais',
-  path: '/profissionais',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoRelatoriosRoute = DemoRelatoriosRouteImport.update({
-  id: '/relatorios',
-  path: '/relatorios',
-  getParentRoute: () => DemoRoute,
-} as any)
-const DemoServicosRoute = DemoServicosRouteImport.update({
-  id: '/servicos',
-  path: '/servicos',
-  getParentRoute: () => DemoRoute,
-} as any)
-const MasterConfiguracoesRoute = MasterConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => MasterRoute,
-} as any)
-const MasterListaBarbeariasRoute = MasterListaBarbeariasRouteImport.update({
-  id: '/listaBarbearias',
-  path: '/listaBarbearias',
-  getParentRoute: () => MasterRoute,
-} as any)
-const MasterNovaBarbeariaRoute = MasterNovaBarbeariaRouteImport.update({
-  id: '/novaBarbearia',
-  path: '/novaBarbearia',
-  getParentRoute: () => MasterRoute,
-} as any)
-const MasterPainelRoute = MasterPainelRouteImport.update({
-  id: '/painel',
-  path: '/painel',
-  getParentRoute: () => MasterRoute,
 } as any)
 const ReservarSlugRoute = ReservarSlugRouteImport.update({
   id: '/reservar/$slug',
@@ -224,113 +98,50 @@ const ReservarSlugRoute = ReservarSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
-  '/demo': typeof DemoRouteWithChildren
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/master': typeof MasterRouteWithChildren
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
-  '/agendar/$slug': typeof AgendarSlugRoute
-  '/app/agenda': typeof AppAgendaRoute
-  '/app/aigrowth': typeof AppAigrowthRoute
-  '/app/clientes': typeof AppClientesRoute
+  '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/calendario': typeof AppCalendarioRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/equipe': typeof AppEquipeRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/profissionais': typeof AppProfissionaisRoute
-  '/app/relatorios': typeof AppRelatoriosRoute
-  '/app/servicos': typeof AppServicosRoute
-  '/demo/agenda': typeof DemoAgendaRoute
-  '/demo/aigrowth': typeof DemoAigrowthRoute
-  '/demo/clientes': typeof DemoClientesRoute
-  '/demo/configuracoes': typeof DemoConfiguracoesRoute
-  '/demo/dashboard': typeof DemoDashboardRoute
-  '/demo/equipe': typeof DemoEquipeRoute
-  '/demo/financeiro': typeof DemoFinanceiroRoute
-  '/demo/profissionais': typeof DemoProfissionaisRoute
-  '/demo/relatorios': typeof DemoRelatoriosRoute
-  '/demo/servicos': typeof DemoServicosRoute
-  '/master/configuracoes': typeof MasterConfiguracoesRoute
-  '/master/listaBarbearias': typeof MasterListaBarbeariasRoute
-  '/master/novaBarbearia': typeof MasterNovaBarbeariaRoute
-  '/master/painel': typeof MasterPainelRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
-  '/demo': typeof DemoRouteWithChildren
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/master': typeof MasterRouteWithChildren
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
-  '/agendar/$slug': typeof AgendarSlugRoute
-  '/app/agenda': typeof AppAgendaRoute
-  '/app/aigrowth': typeof AppAigrowthRoute
-  '/app/clientes': typeof AppClientesRoute
+  '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/calendario': typeof AppCalendarioRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/equipe': typeof AppEquipeRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/profissionais': typeof AppProfissionaisRoute
-  '/app/relatorios': typeof AppRelatoriosRoute
-  '/app/servicos': typeof AppServicosRoute
-  '/demo/agenda': typeof DemoAgendaRoute
-  '/demo/aigrowth': typeof DemoAigrowthRoute
-  '/demo/clientes': typeof DemoClientesRoute
-  '/demo/configuracoes': typeof DemoConfiguracoesRoute
-  '/demo/dashboard': typeof DemoDashboardRoute
-  '/demo/equipe': typeof DemoEquipeRoute
-  '/demo/financeiro': typeof DemoFinanceiroRoute
-  '/demo/profissionais': typeof DemoProfissionaisRoute
-  '/demo/relatorios': typeof DemoRelatoriosRoute
-  '/demo/servicos': typeof DemoServicosRoute
-  '/master/configuracoes': typeof MasterConfiguracoesRoute
-  '/master/listaBarbearias': typeof MasterListaBarbeariasRoute
-  '/master/novaBarbearia': typeof MasterNovaBarbeariaRoute
-  '/master/painel': typeof MasterPainelRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
-  '/demo': typeof DemoRouteWithChildren
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/master': typeof MasterRouteWithChildren
   '/reset-senha': typeof ResetSenhaRoute
   '/trocar-senha': typeof TrocarSenhaRoute
-  '/agendar/$slug': typeof AgendarSlugRoute
-  '/app/agenda': typeof AppAgendaRoute
-  '/app/aigrowth': typeof AppAigrowthRoute
-  '/app/clientes': typeof AppClientesRoute
+  '/app/acomodacoes': typeof AppAcomodacoesRoute
+  '/app/calendario': typeof AppCalendarioRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/equipe': typeof AppEquipeRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/hospedes': typeof AppHospedesRoute
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/profissionais': typeof AppProfissionaisRoute
-  '/app/relatorios': typeof AppRelatoriosRoute
-  '/app/servicos': typeof AppServicosRoute
-  '/demo/agenda': typeof DemoAgendaRoute
-  '/demo/aigrowth': typeof DemoAigrowthRoute
-  '/demo/clientes': typeof DemoClientesRoute
-  '/demo/configuracoes': typeof DemoConfiguracoesRoute
-  '/demo/dashboard': typeof DemoDashboardRoute
-  '/demo/equipe': typeof DemoEquipeRoute
-  '/demo/financeiro': typeof DemoFinanceiroRoute
-  '/demo/profissionais': typeof DemoProfissionaisRoute
-  '/demo/relatorios': typeof DemoRelatoriosRoute
-  '/demo/servicos': typeof DemoServicosRoute
-  '/master/configuracoes': typeof MasterConfiguracoesRoute
-  '/master/listaBarbearias': typeof MasterListaBarbeariasRoute
-  '/master/novaBarbearia': typeof MasterNovaBarbeariaRoute
-  '/master/painel': typeof MasterPainelRoute
   '/reservar/$slug': typeof ReservarSlugRoute
 }
 export interface FileRouteTypes {
@@ -338,125 +149,59 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
-    | '/demo'
     | '/entrar'
     | '/esqueci-senha'
-    | '/master'
     | '/reset-senha'
     | '/trocar-senha'
-    | '/agendar/$slug'
-    | '/app/agenda'
-    | '/app/aigrowth'
-    | '/app/clientes'
+    | '/app/acomodacoes'
+    | '/app/calendario'
     | '/app/configuracoes'
     | '/app/dashboard'
-    | '/app/equipe'
     | '/app/financeiro'
+    | '/app/hospedes'
     | '/app/onboarding'
-    | '/app/profissionais'
-    | '/app/relatorios'
-    | '/app/servicos'
-    | '/demo/agenda'
-    | '/demo/aigrowth'
-    | '/demo/clientes'
-    | '/demo/configuracoes'
-    | '/demo/dashboard'
-    | '/demo/equipe'
-    | '/demo/financeiro'
-    | '/demo/profissionais'
-    | '/demo/relatorios'
-    | '/demo/servicos'
-    | '/master/configuracoes'
-    | '/master/listaBarbearias'
-    | '/master/novaBarbearia'
-    | '/master/painel'
     | '/reservar/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/app'
-    | '/demo'
     | '/entrar'
     | '/esqueci-senha'
-    | '/master'
     | '/reset-senha'
     | '/trocar-senha'
-    | '/agendar/$slug'
-    | '/app/agenda'
-    | '/app/aigrowth'
-    | '/app/clientes'
+    | '/app/acomodacoes'
+    | '/app/calendario'
     | '/app/configuracoes'
     | '/app/dashboard'
-    | '/app/equipe'
     | '/app/financeiro'
+    | '/app/hospedes'
     | '/app/onboarding'
-    | '/app/profissionais'
-    | '/app/relatorios'
-    | '/app/servicos'
-    | '/demo/agenda'
-    | '/demo/aigrowth'
-    | '/demo/clientes'
-    | '/demo/configuracoes'
-    | '/demo/dashboard'
-    | '/demo/equipe'
-    | '/demo/financeiro'
-    | '/demo/profissionais'
-    | '/demo/relatorios'
-    | '/demo/servicos'
-    | '/master/configuracoes'
-    | '/master/listaBarbearias'
-    | '/master/novaBarbearia'
-    | '/master/painel'
     | '/reservar/$slug'
   id:
     | '__root__'
     | '/'
     | '/app'
-    | '/demo'
     | '/entrar'
     | '/esqueci-senha'
-    | '/master'
     | '/reset-senha'
     | '/trocar-senha'
-    | '/agendar/$slug'
-    | '/app/agenda'
-    | '/app/aigrowth'
-    | '/app/clientes'
+    | '/app/acomodacoes'
+    | '/app/calendario'
     | '/app/configuracoes'
     | '/app/dashboard'
-    | '/app/equipe'
     | '/app/financeiro'
+    | '/app/hospedes'
     | '/app/onboarding'
-    | '/app/profissionais'
-    | '/app/relatorios'
-    | '/app/servicos'
-    | '/demo/agenda'
-    | '/demo/aigrowth'
-    | '/demo/clientes'
-    | '/demo/configuracoes'
-    | '/demo/dashboard'
-    | '/demo/equipe'
-    | '/demo/financeiro'
-    | '/demo/profissionais'
-    | '/demo/relatorios'
-    | '/demo/servicos'
-    | '/master/configuracoes'
-    | '/master/listaBarbearias'
-    | '/master/novaBarbearia'
-    | '/master/painel'
     | '/reservar/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
-  DemoRoute: typeof DemoRouteWithChildren
   EntrarRoute: typeof EntrarRoute
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
-  MasterRoute: typeof MasterRouteWithChildren
   ResetSenhaRoute: typeof ResetSenhaRoute
   TrocarSenhaRoute: typeof TrocarSenhaRoute
-  AgendarSlugRoute: typeof AgendarSlugRoute
   ReservarSlugRoute: typeof ReservarSlugRoute
 }
 
@@ -476,13 +221,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/demo': {
-      id: '/demo'
-      path: '/demo'
-      fullPath: '/demo'
-      preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/entrar': {
       id: '/entrar'
       path: '/entrar'
@@ -495,13 +233,6 @@ declare module '@tanstack/react-router' {
       path: '/esqueci-senha'
       fullPath: '/esqueci-senha'
       preLoaderRoute: typeof EsqueciSenhaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/master': {
-      id: '/master'
-      path: '/master'
-      fullPath: '/master'
-      preLoaderRoute: typeof MasterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-senha': {
@@ -518,32 +249,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrocarSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agendar/$slug': {
-      id: '/agendar/$slug'
-      path: '/agendar/$slug'
-      fullPath: '/agendar/$slug'
-      preLoaderRoute: typeof AgendarSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/agenda': {
-      id: '/app/agenda'
-      path: '/agenda'
-      fullPath: '/app/agenda'
-      preLoaderRoute: typeof AppAgendaRouteImport
+    '/app/acomodacoes': {
+      id: '/app/acomodacoes'
+      path: '/acomodacoes'
+      fullPath: '/app/acomodacoes'
+      preLoaderRoute: typeof AppAcomodacoesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/aigrowth': {
-      id: '/app/aigrowth'
-      path: '/aigrowth'
-      fullPath: '/app/aigrowth'
-      preLoaderRoute: typeof AppAigrowthRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/clientes': {
-      id: '/app/clientes'
-      path: '/clientes'
-      fullPath: '/app/clientes'
-      preLoaderRoute: typeof AppClientesRouteImport
+    '/app/calendario': {
+      id: '/app/calendario'
+      path: '/calendario'
+      fullPath: '/app/calendario'
+      preLoaderRoute: typeof AppCalendarioRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/configuracoes': {
@@ -560,18 +277,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/equipe': {
-      id: '/app/equipe'
-      path: '/equipe'
-      fullPath: '/app/equipe'
-      preLoaderRoute: typeof AppEquipeRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/financeiro': {
       id: '/app/financeiro'
       path: '/financeiro'
       fullPath: '/app/financeiro'
       preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/hospedes': {
+      id: '/app/hospedes'
+      path: '/hospedes'
+      fullPath: '/app/hospedes'
+      preLoaderRoute: typeof AppHospedesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/onboarding': {
@@ -580,125 +297,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
-    }
-    '/app/profissionais': {
-      id: '/app/profissionais'
-      path: '/profissionais'
-      fullPath: '/app/profissionais'
-      preLoaderRoute: typeof AppProfissionaisRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/relatorios': {
-      id: '/app/relatorios'
-      path: '/relatorios'
-      fullPath: '/app/relatorios'
-      preLoaderRoute: typeof AppRelatoriosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/servicos': {
-      id: '/app/servicos'
-      path: '/servicos'
-      fullPath: '/app/servicos'
-      preLoaderRoute: typeof AppServicosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/demo/agenda': {
-      id: '/demo/agenda'
-      path: '/agenda'
-      fullPath: '/demo/agenda'
-      preLoaderRoute: typeof DemoAgendaRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/aigrowth': {
-      id: '/demo/aigrowth'
-      path: '/aigrowth'
-      fullPath: '/demo/aigrowth'
-      preLoaderRoute: typeof DemoAigrowthRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/clientes': {
-      id: '/demo/clientes'
-      path: '/clientes'
-      fullPath: '/demo/clientes'
-      preLoaderRoute: typeof DemoClientesRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/configuracoes': {
-      id: '/demo/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/demo/configuracoes'
-      preLoaderRoute: typeof DemoConfiguracoesRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/dashboard': {
-      id: '/demo/dashboard'
-      path: '/dashboard'
-      fullPath: '/demo/dashboard'
-      preLoaderRoute: typeof DemoDashboardRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/equipe': {
-      id: '/demo/equipe'
-      path: '/equipe'
-      fullPath: '/demo/equipe'
-      preLoaderRoute: typeof DemoEquipeRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/financeiro': {
-      id: '/demo/financeiro'
-      path: '/financeiro'
-      fullPath: '/demo/financeiro'
-      preLoaderRoute: typeof DemoFinanceiroRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/profissionais': {
-      id: '/demo/profissionais'
-      path: '/profissionais'
-      fullPath: '/demo/profissionais'
-      preLoaderRoute: typeof DemoProfissionaisRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/relatorios': {
-      id: '/demo/relatorios'
-      path: '/relatorios'
-      fullPath: '/demo/relatorios'
-      preLoaderRoute: typeof DemoRelatoriosRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/demo/servicos': {
-      id: '/demo/servicos'
-      path: '/servicos'
-      fullPath: '/demo/servicos'
-      preLoaderRoute: typeof DemoServicosRouteImport
-      parentRoute: typeof DemoRoute
-    }
-    '/master/configuracoes': {
-      id: '/master/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/master/configuracoes'
-      preLoaderRoute: typeof MasterConfiguracoesRouteImport
-      parentRoute: typeof MasterRoute
-    }
-    '/master/listaBarbearias': {
-      id: '/master/listaBarbearias'
-      path: '/listaBarbearias'
-      fullPath: '/master/listaBarbearias'
-      preLoaderRoute: typeof MasterListaBarbeariasRouteImport
-      parentRoute: typeof MasterRoute
-    }
-    '/master/novaBarbearia': {
-      id: '/master/novaBarbearia'
-      path: '/novaBarbearia'
-      fullPath: '/master/novaBarbearia'
-      preLoaderRoute: typeof MasterNovaBarbeariaRouteImport
-      parentRoute: typeof MasterRoute
-    }
-    '/master/painel': {
-      id: '/master/painel'
-      path: '/painel'
-      fullPath: '/master/painel'
-      preLoaderRoute: typeof MasterPainelRouteImport
-      parentRoute: typeof MasterRoute
     }
     '/reservar/$slug': {
       id: '/reservar/$slug'
@@ -711,90 +309,34 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppAgendaRoute: typeof AppAgendaRoute
-  AppAigrowthRoute: typeof AppAigrowthRoute
-  AppClientesRoute: typeof AppClientesRoute
+  AppAcomodacoesRoute: typeof AppAcomodacoesRoute
+  AppCalendarioRoute: typeof AppCalendarioRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppEquipeRoute: typeof AppEquipeRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppHospedesRoute: typeof AppHospedesRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
-  AppProfissionaisRoute: typeof AppProfissionaisRoute
-  AppRelatoriosRoute: typeof AppRelatoriosRoute
-  AppServicosRoute: typeof AppServicosRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAgendaRoute: AppAgendaRoute,
-  AppAigrowthRoute: AppAigrowthRoute,
-  AppClientesRoute: AppClientesRoute,
+  AppAcomodacoesRoute: AppAcomodacoesRoute,
+  AppCalendarioRoute: AppCalendarioRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppEquipeRoute: AppEquipeRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
+  AppHospedesRoute: AppHospedesRoute,
   AppOnboardingRoute: AppOnboardingRoute,
-  AppProfissionaisRoute: AppProfissionaisRoute,
-  AppRelatoriosRoute: AppRelatoriosRoute,
-  AppServicosRoute: AppServicosRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
-interface DemoRouteChildren {
-  DemoAgendaRoute: typeof DemoAgendaRoute
-  DemoAigrowthRoute: typeof DemoAigrowthRoute
-  DemoClientesRoute: typeof DemoClientesRoute
-  DemoConfiguracoesRoute: typeof DemoConfiguracoesRoute
-  DemoDashboardRoute: typeof DemoDashboardRoute
-  DemoEquipeRoute: typeof DemoEquipeRoute
-  DemoFinanceiroRoute: typeof DemoFinanceiroRoute
-  DemoProfissionaisRoute: typeof DemoProfissionaisRoute
-  DemoRelatoriosRoute: typeof DemoRelatoriosRoute
-  DemoServicosRoute: typeof DemoServicosRoute
-}
-
-const DemoRouteChildren: DemoRouteChildren = {
-  DemoAgendaRoute: DemoAgendaRoute,
-  DemoAigrowthRoute: DemoAigrowthRoute,
-  DemoClientesRoute: DemoClientesRoute,
-  DemoConfiguracoesRoute: DemoConfiguracoesRoute,
-  DemoDashboardRoute: DemoDashboardRoute,
-  DemoEquipeRoute: DemoEquipeRoute,
-  DemoFinanceiroRoute: DemoFinanceiroRoute,
-  DemoProfissionaisRoute: DemoProfissionaisRoute,
-  DemoRelatoriosRoute: DemoRelatoriosRoute,
-  DemoServicosRoute: DemoServicosRoute,
-}
-
-const DemoRouteWithChildren = DemoRoute._addFileChildren(DemoRouteChildren)
-
-interface MasterRouteChildren {
-  MasterConfiguracoesRoute: typeof MasterConfiguracoesRoute
-  MasterListaBarbeariasRoute: typeof MasterListaBarbeariasRoute
-  MasterNovaBarbeariaRoute: typeof MasterNovaBarbeariaRoute
-  MasterPainelRoute: typeof MasterPainelRoute
-}
-
-const MasterRouteChildren: MasterRouteChildren = {
-  MasterConfiguracoesRoute: MasterConfiguracoesRoute,
-  MasterListaBarbeariasRoute: MasterListaBarbeariasRoute,
-  MasterNovaBarbeariaRoute: MasterNovaBarbeariaRoute,
-  MasterPainelRoute: MasterPainelRoute,
-}
-
-const MasterRouteWithChildren =
-  MasterRoute._addFileChildren(MasterRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
-  DemoRoute: DemoRouteWithChildren,
   EntrarRoute: EntrarRoute,
   EsqueciSenhaRoute: EsqueciSenhaRoute,
-  MasterRoute: MasterRouteWithChildren,
   ResetSenhaRoute: ResetSenhaRoute,
   TrocarSenhaRoute: TrocarSenhaRoute,
-  AgendarSlugRoute: AgendarSlugRoute,
   ReservarSlugRoute: ReservarSlugRoute,
 }
 export const routeTree = rootRouteImport

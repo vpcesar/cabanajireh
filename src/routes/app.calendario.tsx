@@ -13,7 +13,7 @@ import { format, addDays, parseISO, startOfDay, differenceInCalendarDays } from 
 import { ptBR } from "date-fns/locale";
 import { formatBRL } from "@/lib/format";
 
-export const Route = createFileRoute("/app/agenda")({ component: ReservasPage });
+export const Route = createFileRoute("/app/calendario")({ component: ReservasPage });
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   agendado: { label: "Reservado", cls: "bg-blue-100 text-blue-700" },

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797848673823,
+      "tag": "0000_reservation_statuses",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797848729952,
+      "tag": "0001_cabanas_jireh_structure",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797848804748,
+      "tag": "0002_weekend_nights_and_photo_access",
+      "breakpoints": true
+    }
+  ]
+}
