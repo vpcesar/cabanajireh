@@ -13,3 +13,5 @@
 - [x] Assistente IA em Reservas e Dashboard (resumos, mensagens de WhatsApp, respostas a dúvidas)
 - [x] Check-in digital integrado a Reservas: badge de situação, bloco "Check-in Digital (IA)" no detalhe (link, WhatsApp, dados coletados, histórico, Assistente IA)
 - [x] IA do check-in coleta também acompanhantes e modelo do veículo; conversa salva por reserva
+- [x] IA migrada para a API oficial do Google Gemini com GEMINI_API_KEY somente no servidor
+- [ ] Definir substituto do gemini-2.5-flash: o Google o recusa para novos usuários desta chave e recomenda gemini-3.5-flash-lite (aguardando escolha do usuário)
