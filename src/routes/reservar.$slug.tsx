@@ -157,7 +157,7 @@ function ReservarPage() {
   };
 
   if (done) {
-    const mensagem = `Olá! Tudo bem? Gostaria de confirmar minha reserva na Cabanas Jireh em Piraí.\n\nNome: ${nome}\nAcomodação: ${acomodacao}\nPeríodo: ${checkIn} a ${checkOut} (${noites} noites)\nValor total: ${valor}\n\nComo faço para dar continuidade ao pagamento e garantir a minha data? 😊`;
+    const mensagem = `Olá! Tudo bem? Gostaria de confirmar minha reserva na Cabanas Jireh em Piraí.\n\nNome: ${nome}\nAcomodação: ${done.accommodation}\nPeríodo: ${checkIn} a ${checkOut} (${done.nights} noites)\nValor total: ${formatBRL(done.total)}\n\nComo faço para dar continuidade ao pagamento e garantir a minha data? 😊`;
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--surface)] px-4 py-10">
         <Card className="max-w-md w-full">
@@ -200,7 +200,7 @@ function ReservarPage() {
             )}
             {company.whatsapp && (
               <Button asChild className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
-                <a href={whatsappLink(company.whatsapp, msg)} target="_blank" rel="noopener noreferrer">
+                <a href={whatsappLink(company.whatsapp, mensagem)} target="_blank" rel="noopener noreferrer">
                   <MessageCircle className="w-4 h-4 mr-2" /> Enviar comprovante no WhatsApp
                 </a>
               </Button>
