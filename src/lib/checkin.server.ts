@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { aiErrorMessage, completeText, type AiMessage } from "./ai.server";
 import type { Json } from "@/integrations/supabase/types";
 import {
-  companionsMissingDocument, companionsResolved, confirmedGreeting, isCheckinComplete, mergeCheckinFields, parseCheckinDados,
+  companionsMissingDocument, companionsResolved, confirmedGreeting, formatFirstName, isCheckinComplete, mergeCheckinFields, parseCheckinDados, pendingGreeting,
   type CheckinFields,
 } from "./checkin-rules";
 
@@ -49,7 +49,7 @@ export async function getAccessByToken(token: string): Promise<CheckinAccess | n
   return r ? loadAccess(r) : null;
 }
 
-const firstName = (r: Reservation) => (r.customer_name ?? "").split(" ")[0] || "hóspede";
+const firstName = (r: Reservation) => formatFirstName(r.customer_name);
 
 function systemPrompt(r: Reservation, f: CheckinFields): string {
   const pendingDocs = companionsMissingDocument(f).map((c) => c.name);
@@ -117,7 +117,7 @@ export async function handleCheckinMessage(
   if (r.status === "pendente") {
     return {
       ok: true, status: r.status, access: null,
-      reply: `Olá, ${firstName(r)}! Que bom ter você por aqui. Sua reserva ainda aguarda a confirmação do pagamento — assim que ela for confirmada, o check-in digital é liberado nesta mesma página.`,
+      reply: pendingGreeting(firstName(r)),
     };
   }
   if (r.status === "checkin_concluido") {

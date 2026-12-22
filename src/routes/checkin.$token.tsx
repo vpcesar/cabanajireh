@@ -15,7 +15,7 @@ import { ptBR } from "date-fns/locale";
 import { statusInfo } from "@/lib/reservations";
 import { whatsappLink } from "@/lib/site";
 import { getCheckinAccess, sendCheckinMessage } from "@/lib/checkin.functions";
-import { confirmedGreeting } from "@/lib/checkin-rules";
+import { confirmedGreeting, formatFirstName, pendingGreeting } from "@/lib/checkin-rules";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
@@ -43,15 +43,16 @@ interface ChatMessage { role: "user" | "assistant"; content: string }
 interface Access { rules: string | null; lockCode: string | null }
 
 function greetingFor(info: CheckinInfo): string {
+  const firstName = formatFirstName(info.guest_first_name);
   switch (info.status) {
     case "pendente":
-      return `Olá, ${info.guest_first_name}! Que bom ter você por aqui. Sua reserva ainda aguarda a confirmação do pagamento — assim que ela for confirmada, o check-in digital é liberado nesta mesma página.`;
+      return pendingGreeting(firstName);
     case "confirmada":
-      return confirmedGreeting(info.guest_first_name, info.accommodation);
+      return confirmedGreeting(firstName, info.accommodation);
     case "checkin_concluido":
-      return `Olá, ${info.guest_first_name}! Seu check-in já está concluído. As regras e a senha de acesso estão logo abaixo.`;
+      return `Olá, ${firstName}! Seu check-in já está concluído. As regras e a senha de acesso estão logo abaixo.`;
     default:
-      return `Olá, ${info.guest_first_name}. Esta reserva não está ativa. Se precisar de ajuda, fale com a gente pelo WhatsApp.`;
+      return `Olá, ${firstName}. Esta reserva não está ativa. Se precisar de ajuda, fale com a gente pelo WhatsApp.`;
   }
 }
 
@@ -148,6 +149,9 @@ function CheckinPage() {
 
   const currentStatus = status ?? data.status;
   const st = statusInfo(currentStatus);
+  const statusLabel = currentStatus === "pendente" ? "Em confirmação" : st.label;
+  const checkInLabel = format(parseISO(data.check_in), "dd 'de' MMM", { locale: ptBR });
+  const checkOutLabel = format(parseISO(data.check_out), "dd 'de' MMM yyyy", { locale: ptBR });
   const shownAccess = access ?? savedAccess.data ?? null;
   const canChat = currentStatus === "confirmada";
 
@@ -177,10 +181,10 @@ function CheckinPage() {
           <CardContent className="p-4 text-sm space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">{data.accommodation}</span>
-              <Badge className={`${st.cls} border-0`}>{st.label}</Badge>
+              <Badge className={`${st.cls} border-0`}>{statusLabel}</Badge>
             </div>
             <p className="text-muted-foreground">
-              {format(parseISO(data.check_in), "dd 'de' MMM", { locale: ptBR })} → {format(parseISO(data.check_out), "dd 'de' MMM yyyy", { locale: ptBR })}
+              {checkInLabel} → {checkOutLabel}
               {data.nights ? ` · ${data.nights} ${data.nights === 1 ? "noite" : "noites"}` : ""}
               {data.guests ? ` · ${data.guests} ${data.guests === 1 ? "hóspede" : "hóspedes"}` : ""}
             </p>
@@ -235,8 +239,8 @@ function CheckinPage() {
 
         {data.whatsapp && (
           <Button asChild variant="outline" className="w-full">
-            <a href={whatsappLink(data.whatsapp, `Olá! Tenho uma dúvida sobre minha reserva no ${data.accommodation}.`)} target="_blank" rel="noopener noreferrer">
-              Falar com a {data.company_name} no WhatsApp
+            <a href={whatsappLink(data.whatsapp, `Olá! Estou acessando o link de check-in da minha reserva na Cabanas Jireh (${data.accommodation}, ${checkInLabel} a ${checkOutLabel}) e gostaria de confirmar a liberação para enviar os dados dos hóspedes.`)} target="_blank" rel="noopener noreferrer">
+              Falar sobre meu check-in no WhatsApp
             </a>
           </Button>
         )}
@@ -248,7 +252,7 @@ function CheckinPage() {
           <Input
             value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000}
             disabled={!canChat || send.isPending} aria-label="Mensagem"
-            placeholder={canChat ? "Escreva sua resposta…" : currentStatus === "pendente" ? "Disponível após a confirmação do pagamento" : "Check-in encerrado"}
+            placeholder={canChat ? "Escreva sua resposta…" : currentStatus === "pendente" ? "Disponível quando a reserva estiver confirmada" : "Check-in encerrado"}
           />
           <Button type="submit" size="icon" disabled={!canChat || send.isPending || !draft.trim()} aria-label="Enviar"><Send className="w-4 h-4" /></Button>
         </form>

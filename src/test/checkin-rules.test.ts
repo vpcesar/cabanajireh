@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_CHECKIN, isCheckinComplete, mergeCheckinFields, normalizeArrivalTime, normalizeDocument, normalizePlate,
+  EMPTY_CHECKIN, formatFirstName, isCheckinComplete, mergeCheckinFields, normalizeArrivalTime, normalizeDocument, normalizePlate,
   parseCheckinDados, type CheckinFields,
 } from "@/lib/checkin-rules";
 
@@ -8,6 +8,11 @@ const empty: CheckinFields = EMPTY_CHECKIN;
 const base: CheckinFields = { ...empty, document: "52998224725", arrival_time: "15:00", vehicle_declined: true };
 
 describe("check-in digital", () => {
+  it("exibe somente a inicial do primeiro nome em maiúscula", () => {
+    expect(formatFirstName("VINICIUS SILVA")).toBe("Vinicius");
+    expect(formatFirstName("maria")).toBe("Maria");
+    expect(formatFirstName("  JOÃO  ")).toBe("João");
+  });
   it("aceita CPF válido e recusa CPF com dígito errado", () => {
     expect(normalizeDocument("529.982.247-25")).toBe("52998224725");
     expect(normalizeDocument("529.982.247-26")).toBeNull();

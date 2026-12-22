@@ -170,6 +170,16 @@ export function isCheckinComplete(f: CheckinFields, guests: number | null): bool
   return !!f.document && companionsResolved(f, guests) && !!f.arrival_time && (!!f.vehicle_plate || f.vehicle_declined);
 }
 
+/** Primeiro nome para exibição: somente a inicial maiúscula, inclusive quando o cadastro está em caixa alta. */
+export function formatFirstName(fullName: string | null | undefined): string {
+  const first = fullName?.trim().split(/\s+/)[0] ?? "";
+  return first ? first.charAt(0).toLocaleUpperCase("pt-BR") + first.slice(1).toLocaleLowerCase("pt-BR") : "hóspede";
+}
+
+/** Acolhimento enquanto a reserva aguarda confirmação, sem falar de pagamento. */
+export const pendingGreeting = (firstName: string) =>
+  `Olá, ${firstName}! Tudo pronto para o seu descanso em Piraí. Assim que a sua reserva estiver confirmada, o nosso assistente libera aqui mesmo o check-in rápido para você enviar os dados dos hóspedes e receber a senha de acesso.`;
+
 /** Primeira mensagem da IA para reserva confirmada (usada na tela e salva no histórico). */
 export const confirmedGreeting = (firstName: string, accommodation: string) =>
   `Olá, ${firstName}! Sua reserva no ${accommodation} está confirmada. Vamos fazer seu check-in em poucos passos. Para começar, qual é o CPF (ou outro documento) do titular da reserva?`;
