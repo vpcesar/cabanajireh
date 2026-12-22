@@ -22,4 +22,17 @@ describe("conteúdo da landing page", () => {
     expect(resolveLanding({ testimonials: [] }).testimonials).toEqual([]);
     expect(resolveLanding({ testimonials: [{ name: "Ana", rating: 9, text: "Ótimo" }] }).testimonials).toEqual([{ name: "Ana", rating: 5, text: "Ótimo" }]);
   });
+  it("preserva a apresentação antiga quando a seção não foi salva", () => {
+    expect(resolveLanding({ hero: { headline: "Salvo anteriormente" } }).stays).toEqual(LANDING_DEFAULTS.stays);
+  });
+  it("usa os campos editados das acomodações e completa campos vazios", () => {
+    const stays = resolveLanding({ stays: { title: "Nossas cabanas", subtitle: "Escolha seu refúgio", cards: [
+      { title: "Cabana", text: "Descrição nova", image_url: "https://example.com/cabana.jpg", tags: ["Vista", "", "Sossego"], cta_label: "Consultar datas" },
+    ] } }).stays;
+    expect(stays.title).toBe("Nossas cabanas");
+    expect(stays.subtitle).toBe("Escolha seu refúgio");
+    expect(stays.cards[0]).toEqual({ title: "Cabana", text: "Descrição nova", image_url: "https://example.com/cabana.jpg", tags: ["Vista", "Privacidade", "Sossego"], cta_label: "Consultar datas" });
+    expect(stays.cards[1]).toEqual(LANDING_DEFAULTS.stays.cards[1]);
+  });
+
 });

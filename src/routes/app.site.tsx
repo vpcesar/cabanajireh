@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ExternalLink, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { resolveLanding, type LandingContent } from "@/lib/landing";
+import chaleAsset from "@/assets/chale.jpg.asset.json";
+import loftAsset from "@/assets/loft.jpg.asset.json";
 import heroAsset from "@/assets/hero.jpg.asset.json";
 
 export const Route = createFileRoute("/app/site")({
@@ -56,7 +58,7 @@ function SitePage() {
     onError: (e: any) => toast.error("Não foi possível salvar: " + e.message),
   });
 
-  const uploadCover = async (file: File | undefined) => {
+  const uploadCover = async (file: File | undefined, stayIndex?: number) => {
     if (!file || !company?.id || !content) return;
     setUploading(true);
     try {
@@ -65,7 +67,9 @@ function SitePage() {
       if (error) throw error;
       const { data, error: signErr } = await supabase.storage.from(BUCKET).createSignedUrl(path, TEN_YEARS);
       if (signErr) throw signErr;
-      setContent({ ...content, hero: { ...content.hero, image_url: data.signedUrl } });
+      setContent((current) => !current ? current : stayIndex === undefined
+        ? { ...current, hero: { ...current.hero, image_url: data.signedUrl } }
+        : { ...current, stays: { ...current.stays, cards: current.stays.cards.map((card, i) => i === stayIndex ? { ...card, image_url: data.signedUrl } : card) } });
       toast.success("Imagem enviada. Salve para publicar.");
     } catch (e: any) {
       toast.error("Não foi possível enviar a imagem: " + e.message);
@@ -91,6 +95,8 @@ function SitePage() {
   const setSeo = (k: keyof LandingContent["seo"], v: string) => setContent({ ...c, seo: { ...c.seo, [k]: v } });
   const setCard = (i: number, k: "title" | "text", v: string) =>
     setContent({ ...c, benefits: { ...c.benefits, cards: c.benefits.cards.map((card, idx) => (idx === i ? { ...card, [k]: v } : card)) } });
+  const setStay = (i: number, patch: Partial<LandingContent["stays"]["cards"][number]>) =>
+    setContent({ ...c, stays: { ...c.stays, cards: c.stays.cards.map((card, idx) => idx === i ? { ...card, ...patch } : card) } });
   const setTestimonial = (i: number, patch: Partial<LandingContent["testimonials"][number]>) =>
     setContent({ ...c, testimonials: c.testimonials.map((t, idx) => (idx === i ? { ...t, ...patch } : t)) });
 
@@ -104,7 +110,7 @@ function SitePage() {
             <Button type="button" variant="outline" asChild>
               <a href="/" target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4 mr-1" /> Ver LP ao vivo</a>
             </Button>
-            <Button type="submit" disabled={save.isPending}>{save.isPending ? "Salvando…" : "Salvar alterações"}</Button>
+            <Button type="submit" disabled={save.isPending || uploading}>{save.isPending ? "Salvando…" : "Salvar alterações"}</Button>
           </div>
         }
       />
@@ -139,6 +145,33 @@ function SitePage() {
                   <span className="inline-block mt-2 text-xs bg-primary rounded-md px-2.5 py-1">{c.hero.cta_label}</span>
                 </div>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">Chalés e lofts</CardTitle>
+            <CardDescription>Edite a apresentação das acomodações na página inicial. Isso não altera o cadastro nem os valores das reservas.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div><Label htmlFor="lp-stays-title">Título da seção</Label><Input id="lp-stays-title" value={c.stays.title} onChange={(e) => setContent({ ...c, stays: { ...c.stays, title: e.target.value } })} /></div>
+            <div><Label htmlFor="lp-stays-subtitle">Subtítulo da seção</Label><Textarea id="lp-stays-subtitle" value={c.stays.subtitle} onChange={(e) => setContent({ ...c, stays: { ...c.stays, subtitle: e.target.value } })} /></div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {c.stays.cards.map((card, i) => (
+                <div key={i} className="rounded-lg border p-4 space-y-3 min-w-0">
+                  <h3 className="font-semibold">{i === 0 ? "Chalés" : "Lofts"}</h3>
+                  <div><Label htmlFor={`lp-stay-title-${i}`}>Título da acomodação {i + 1}</Label><Input id={`lp-stay-title-${i}`} value={card.title} onChange={(e) => setStay(i, { title: e.target.value })} /></div>
+                  <div><Label htmlFor={`lp-stay-text-${i}`}>Descrição da acomodação {i + 1}</Label><Textarea id={`lp-stay-text-${i}`} rows={3} value={card.text} onChange={(e) => setStay(i, { text: e.target.value })} /></div>
+                  <div><Label htmlFor={`lp-stay-img-${i}`}>Imagem da acomodação {i + 1} (URL)</Label><Input id={`lp-stay-img-${i}`} type="url" placeholder="Vazio = imagem padrão" value={card.image_url} onChange={(e) => setStay(i, { image_url: e.target.value })} /></div>
+                  <div><Label htmlFor={`lp-stay-upload-${i}`}>Enviar foto da acomodação {i + 1}</Label><Input id={`lp-stay-upload-${i}`} type="file" accept="image/*" disabled={uploading} onChange={(e) => { uploadCover(e.target.files?.[0], i); e.target.value = ""; }} /></div>
+                  <img src={card.image_url || (i === 0 ? chaleAsset.url : loftAsset.url)} alt={`Prévia da acomodação ${i + 1}`} loading="lazy" width={1448} height={1086} className="w-full aspect-[4/3] object-cover rounded-md" />
+                  {card.tags.map((tag, j) => (
+                    <div key={j}><Label htmlFor={`lp-stay-tag-${i}-${j}`}>Etiqueta {j + 1} da acomodação {i + 1}</Label><Input id={`lp-stay-tag-${i}-${j}`} value={tag} onChange={(e) => setStay(i, { tags: card.tags.map((t, idx) => idx === j ? e.target.value : t) })} /></div>
+                  ))}
+                  <div><Label htmlFor={`lp-stay-cta-${i}`}>Texto do botão da acomodação {i + 1}</Label><Input id={`lp-stay-cta-${i}`} value={card.cta_label} onChange={(e) => setStay(i, { cta_label: e.target.value })} /></div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

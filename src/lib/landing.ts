@@ -1,9 +1,11 @@
 // Conteúdo editável da landing page, guardado em company.landing.
 // Campo vazio no banco = usa o texto padrão abaixo.
 export interface Testimonial { name: string; rating: number; text: string }
+export interface StayCard { title: string; text: string; image_url: string; tags: string[]; cta_label: string }
 export interface BenefitCard { title: string; text: string }
 export interface LandingContent {
   hero: { badge: string; headline: string; subtitle: string; image_url: string; cta_label: string };
+  stays: { title: string; subtitle: string; cards: StayCard[] };
   benefits: { title: string; cards: BenefitCard[] };
   testimonials: Testimonial[];
   location: { text: string; address: string; maps_url: string };
@@ -19,6 +21,14 @@ export const LANDING_DEFAULTS: LandingContent = {
     subtitle: "Chalés e lofts para descansar de verdade. Sem taxas de Booking ou Airbnb.",
     image_url: "", // vazio = imagem de capa padrão do app
     cta_label: "Ver datas e valores",
+  },
+  stays: {
+    title: "Chalés e lofts",
+    subtitle: "Dois jeitos de se hospedar, o mesmo cuidado em cada detalhe.",
+    cards: [
+      { title: "Chalés", text: "Madeira, aconchego e vista para o verde. Ideais para casais e famílias que querem desacelerar.", image_url: "", tags: ["Clima de montanha", "Privacidade", "Natureza na porta"], cta_label: "Ver disponibilidade" },
+      { title: "Lofts", text: "Ambientes amplos e modernos, com tudo integrado para uma estadia prática e confortável.", image_url: "", tags: ["Espaço integrado", "Conforto moderno", "Varanda com vista"], cta_label: "Ver disponibilidade" },
+    ],
   },
   benefits: {
     title: "Por que reservar direto?",
@@ -54,6 +64,8 @@ export function resolveLanding(raw: unknown): LandingContent {
   const d = LANDING_DEFAULTS;
   const r = obj(raw);
   const hero = obj(r["hero"]);
+  const stays = obj(r["stays"]);
+  const savedStays = Array.isArray(stays["cards"]) ? stays["cards"] : [];
   const benefits = obj(r["benefits"]);
   const location = obj(r["location"]);
   const seo = obj(r["seo"]);
@@ -77,6 +89,21 @@ export function resolveLanding(raw: unknown): LandingContent {
       subtitle: text(hero["subtitle"], d.hero.subtitle),
       image_url: text(hero["image_url"], d.hero.image_url),
       cta_label: text(hero["cta_label"], d.hero.cta_label),
+    },
+    stays: {
+      title: text(stays["title"], d.stays.title),
+      subtitle: text(stays["subtitle"], d.stays.subtitle),
+      cards: d.stays.cards.map((card, i) => {
+        const saved = obj(savedStays[i]);
+        const tags = Array.isArray(saved["tags"]) ? saved["tags"] : [];
+        return {
+          title: text(saved["title"], card.title),
+          text: text(saved["text"], card.text),
+          image_url: text(saved["image_url"], card.image_url),
+          cta_label: text(saved["cta_label"], card.cta_label),
+          tags: card.tags.map((tag, j) => text(tags[j], tag)),
+        };
+      }),
     },
     benefits: {
       title: text(benefits["title"], d.benefits.title),

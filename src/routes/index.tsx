@@ -47,27 +47,12 @@ function LandingError({ reset }: ErrorComponentProps) {
   );
 }
 
-const STAYS = [
-  {
-    title: "Chalés",
-    image: chaleAsset.url,
-    text: "Madeira, aconchego e vista para o verde. Ideais para casais e famílias que querem desacelerar.",
-    tags: ["Clima de montanha", "Privacidade", "Natureza na porta"],
-  },
-  {
-    title: "Lofts",
-    image: loftAsset.url,
-    text: "Ambientes amplos e modernos, com tudo integrado para uma estadia prática e confortável.",
-    tags: ["Espaço integrado", "Conforto moderno", "Varanda com vista"],
-  },
-];
-
 const BENEFIT_ICONS = [BadgePercent, CalendarCheck, MessageCircle];
 const reserveLink = { to: "/reservar/$slug", params: { slug: SITE_SLUG } } as const;
 
 function Landing() {
   const { data } = useSuspenseQuery(landingQuery);
-  const { hero, benefits, testimonials, location } = data.landing;
+  const { hero, stays, benefits, testimonials, location } = data.landing;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -103,20 +88,20 @@ function Landing() {
       </section>
 
       <section id="acomodacoes" className="max-w-6xl mx-auto px-4 py-20">
-        <h2 className="text-3xl font-bold tracking-tight">Chalés e lofts</h2>
-        <p className="text-muted-foreground mt-2 max-w-2xl">Dois jeitos de se hospedar, o mesmo cuidado em cada detalhe.</p>
+        <h2 className="text-3xl font-bold tracking-tight">{stays.title}</h2>
+        <p className="text-muted-foreground mt-2 max-w-2xl">{stays.subtitle}</p>
         <div className="grid md:grid-cols-2 gap-6 mt-8">
-          {STAYS.map((s) => (
-            <Card key={s.title} className="overflow-hidden py-0">
-              <img src={s.image} alt={`${s.title} da Cabanas Jireh`} loading="lazy" width={1448} height={1086} className="w-full aspect-[4/3] object-cover" />
+          {stays.cards.map((s, i) => (
+            <Card key={i} className="overflow-hidden py-0">
+              <img src={s.image_url || (i === 0 ? chaleAsset.url : loftAsset.url)} alt={`${s.title} da Cabanas Jireh`} loading="lazy" width={1448} height={1086} className="w-full aspect-[4/3] object-cover" />
               <CardContent className="p-6">
                 <h3 className="text-xl font-semibold">{s.title}</h3>
                 <p className="text-muted-foreground mt-2">{s.text}</p>
                 <ul className="flex flex-wrap gap-2 mt-4">
-                  {s.tags.map((t) => <li key={t} className="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1">{t}</li>)}
+                  {s.tags.map((t, j) => <li key={j} className="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1">{t}</li>)}
                 </ul>
                 <Link {...reserveLink} className="inline-flex items-center gap-1 text-primary font-medium mt-5 hover:underline">
-                  Ver disponibilidade <ArrowRight className="w-4 h-4" />
+                  {s.cta_label} <ArrowRight className="w-4 h-4" />
                 </Link>
               </CardContent>
             </Card>
