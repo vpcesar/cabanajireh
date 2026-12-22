@@ -39,7 +39,7 @@ describe("integração direta com o Google Gemini", () => {
     expect(call).toBeDefined();
     const [url, init] = call!;
     expect(url).toBe(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`);
-    expect(AI_MODEL).toBe("gemini-2.5-flash");
+    expect(AI_MODEL).toBe("gemini-3.5-flash-lite");
     expect(String(url)).not.toContain("chave-de-teste");
     expect(new Headers(init?.headers).get("x-goog-api-key")).toBe("chave-de-teste");
 

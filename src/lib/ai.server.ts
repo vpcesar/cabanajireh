@@ -1,4 +1,4 @@
-export const AI_MODEL = "gemini-2.5-flash" as const;
+export const AI_MODEL = "gemini-3.5-flash-lite" as const;
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`;
 
 export interface AiMessage {
@@ -88,7 +88,7 @@ export function aiErrorMessage(error: unknown): string {
     console.error("[ai] Gemini", error.kind, error.status ?? "sem status");
     if (error.kind === "missing_key") return "A chave do Google Gemini não foi configurada. Adicione GEMINI_API_KEY nas configurações do projeto.";
     if (error.kind === "invalid_key") return "O Google Gemini não aceitou a chave configurada. Confira GEMINI_API_KEY e as permissões da API.";
-    if (error.kind === "model_unavailable") return "O modelo gemini-2.5-flash não está disponível para esta chave no momento.";
+    if (error.kind === "model_unavailable") return `O modelo ${AI_MODEL} não está disponível para esta chave no momento.`;
     if (error.kind === "rate_limited") return "O limite de uso da API do Google Gemini foi atingido. Aguarde um instante ou confira sua cota.";
     if (error.kind === "empty_response" || error.kind === "invalid_response") return "A IA não retornou uma resposta utilizável. Tente novamente.";
     if (error.kind === "network") return "Não foi possível conectar ao Google Gemini. Verifique a conexão e tente novamente.";
