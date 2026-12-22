@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { aiErrorMessage, completeText } from "./ai.server";
 import { SITE_NAME, SITE_SLUG } from "./site";
 import type { AssistantResult, MessageKind } from "./assistant-types";
+import { resolveLanding } from "./landing";
 
 type Db = SupabaseClient<Database>;
 
@@ -12,7 +13,7 @@ const brl = (n: number) => new Intl.NumberFormat("pt-BR", { style: "currency", c
 const br = (d: string | null) => (d ? d.split("-").reverse().join("/") : "—");
 
 async function loadCompany(db: Db) {
-  const { data, error } = await db.from("company").select("id, nome_fantasia, name, whatsapp, pix_key, pix_holder").eq("slug", SITE_SLUG).maybeSingle();
+  const { data, error } = await db.from("company").select("id, nome_fantasia, name, whatsapp, pix_key, pix_holder, landing").eq("slug", SITE_SLUG).maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("Empresa não encontrada");
   return data;
@@ -63,7 +64,7 @@ export async function summarize(db: Db, period: "hoje" | "semana"): Promise<Assi
 
 const KIND_BRIEF: Record<MessageKind, string> = {
   cobranca: "Cobrança amigável do PIX pendente: lembre o valor e o período, informe a chave PIX e peça o comprovante por aqui.",
-  boas_vindas: "Boas-vindas: confirme a reserva e convide o hóspede a fazer o check-in digital pelo link informado.",
+  boas_vindas: "Boas-vindas: confirme a reserva, passe as orientações de chegada em Piraí usando somente as informações de localização fornecidas (sem inventar rotas, distâncias ou pontos de referência) e convide o hóspede a fazer o check-in digital pelo link informado.",
   checkout: "Lembrete gentil de check-out: informe a data de saída e peça para seguir as regras de saída da acomodação, se houver.",
   avaliacao: "Pós-estadia: agradeça a hospedagem e peça uma avaliação sincera, convidando a voltar.",
 };
@@ -77,6 +78,8 @@ export async function writeGuestMessage(db: Db, reservationId: string, kind: Mes
   if (!r) return { ok: false, error: "Reserva não encontrada." };
   const { data: svc } = await db.from("service").select("rules").eq("id", r.service_id).maybeSingle();
 
+  const loc = resolveLanding(company.landing).location;
+
   const data = [
     `Hóspede: ${r.customer_name}`,
     `Acomodação: ${r.service_name}`,
@@ -85,11 +88,12 @@ export async function writeGuestMessage(db: Db, reservationId: string, kind: Mes
     `Status: ${r.status}`,
     kind === "cobranca" ? `Chave PIX: ${company.pix_key ?? "(não cadastrada — peça para combinar o pagamento)"}${company.pix_holder ? ` — titular ${company.pix_holder}` : ""}` : "",
     kind === "boas_vindas" ? `Link de check-in digital: ${origin}/checkin/${r.checkin_token}` : "",
+    kind === "boas_vindas" ? `Localização: ${loc.text}${loc.address ? ` Endereço: ${loc.address}.` : ""}${loc.maps_url ? ` Mapa: ${loc.maps_url}` : ""}` : "",
     kind === "checkout" && svc?.rules ? `Regras da acomodação: ${svc.rules}` : "",
   ].filter(Boolean).join("\n");
 
   return run(
-    `${BASE}\nEscreva UMA mensagem de WhatsApp pronta para enviar ao hóspede, em tom cordial e natural, com até 6 linhas, chamando-o pelo primeiro nome e assinando "${company.nome_fantasia ?? company.name}". Objetivo: ${KIND_BRIEF[kind]}\nCopie links e chave PIX exatamente como fornecidos. Sem markdown e sem comentários fora da mensagem.`,
+    `${BASE}\nEscreva UMA mensagem de WhatsApp pronta para enviar ao hóspede, em tom cordial e natural, com até 8 linhas, chamando-o pelo primeiro nome e assinando "${company.nome_fantasia ?? company.name}". Objetivo: ${KIND_BRIEF[kind]}\nCopie links e chave PIX exatamente como fornecidos. Sem markdown e sem comentários fora da mensagem.`,
     data,
   );
 }

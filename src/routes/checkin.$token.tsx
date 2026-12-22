@@ -15,6 +15,7 @@ import { ptBR } from "date-fns/locale";
 import { statusInfo } from "@/lib/reservations";
 import { whatsappLink } from "@/lib/site";
 import { getCheckinAccess, sendCheckinMessage } from "@/lib/checkin.functions";
+import { confirmedGreeting } from "@/lib/checkin-rules";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
@@ -46,7 +47,7 @@ function greetingFor(info: CheckinInfo): string {
     case "pendente":
       return `Olá, ${info.guest_first_name}! Que bom ter você por aqui. Sua reserva ainda aguarda a confirmação do pagamento — assim que ela for confirmada, o check-in digital é liberado nesta mesma página.`;
     case "confirmada":
-      return `Olá, ${info.guest_first_name}! Sua reserva no ${info.accommodation} está confirmada. Vamos fazer seu check-in em poucos passos. Para começar, qual é o CPF (ou outro documento) do titular da reserva?`;
+      return confirmedGreeting(info.guest_first_name, info.accommodation);
     case "checkin_concluido":
       return `Olá, ${info.guest_first_name}! Seu check-in já está concluído. As regras e a senha de acesso estão logo abaixo.`;
     default:

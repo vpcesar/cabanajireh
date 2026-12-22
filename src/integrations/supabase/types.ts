@@ -91,6 +91,7 @@ export type Database = {
           check_in: string | null
           check_out: string | null
           checkin_completed_at: string | null
+          checkin_dados: NonNullable<Json>
           checkin_token: string
           company_id: string
           completed_at: string | null
@@ -122,6 +123,7 @@ export type Database = {
           check_in?: string | null
           check_out?: string | null
           checkin_completed_at?: string | null
+          checkin_dados?: NonNullable<Json>
           checkin_token?: string
           company_id: string
           completed_at?: string | null
@@ -152,6 +154,7 @@ export type Database = {
           check_in?: string | null
           check_out?: string | null
           checkin_completed_at?: string | null
+          checkin_dados?: NonNullable<Json>
           checkin_token?: string
           company_id?: string
           completed_at?: string | null
@@ -204,6 +207,49 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "service"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkin_message: {
+        Row: {
+          appointment_id: string
+          company_id: string
+          content: string
+          created_at: string
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          company_id: string
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+        }
+        Update: {
+          appointment_id?: string
+          company_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkin_message_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkin_message_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company"
             referencedColumns: ["id"]
           },
         ]

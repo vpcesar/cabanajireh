@@ -14,7 +14,8 @@ import { AiAssistant } from "@/components/ai-assistant";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { formatBRL } from "@/lib/format";
-import { RESERVATION_STATUSES, STATUS_INFO, statusInfo } from "@/lib/reservations";
+import { RESERVATION_STATUSES, STATUS_INFO, checkinInfo, statusInfo } from "@/lib/reservations";
+import { Badge } from "@/components/ui/badge";
 import { whatsappLink } from "@/lib/site";
 
 export const Route = createFileRoute("/app/reservas")({
@@ -127,6 +128,10 @@ function ReservasPage() {
             ),
           },
           {
+            key: "checkin", header: "Check-in",
+            render: (r) => <Badge className={`${checkinInfo(r.status).cls} border-0 whitespace-nowrap`}>{checkinInfo(r.status).label}</Badge>,
+          },
+          {
             key: "actions", header: "", className: "text-right",
             render: (r) => (
               <div className="flex gap-1 justify-end">
@@ -140,7 +145,7 @@ function ReservasPage() {
                 )}
                 <Button size="icon" variant="ghost" aria-label={`Gerar mensagem com IA para ${r.customer_name}`} onClick={() => setAiFor({ id: r.id })}><Sparkles className="w-4 h-4 text-primary" /></Button>
                 <Button size="icon" variant="ghost" aria-label="Copiar link de check-in" onClick={() => copyCheckin(r.checkin_token)}><Link2 className="w-4 h-4" /></Button>
-                <Button size="icon" variant="ghost" aria-label={`Editar reserva de ${r.customer_name}`} onClick={() => { setDraft(r); setDialogOpen(true); }}><Pencil className="w-4 h-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Abrir reserva de ${r.customer_name}`} onClick={() => { setDraft(r); setDialogOpen(true); }}><Pencil className="w-4 h-4" /></Button>
               </div>
             ),
           },
@@ -148,7 +153,8 @@ function ReservasPage() {
       />
       {reservas.length === PAGE && <p className="text-xs text-muted-foreground">Mostrando as {PAGE} reservas mais recentes. Use os filtros para ver as demais.</p>}
 
-      {cid && <ReservationDialog open={dialogOpen} onOpenChange={setDialogOpen} companyId={cid} rooms={rooms} draft={draft} />}
+      {cid && <ReservationDialog open={dialogOpen} onOpenChange={setDialogOpen} companyId={cid} rooms={rooms} draft={draft}
+        onOpenAssistant={(id) => { setDialogOpen(false); setAiFor({ id }); }} />}
     </div>
   );
 }

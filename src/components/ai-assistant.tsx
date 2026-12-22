@@ -18,7 +18,7 @@ import { whatsappLink } from "@/lib/site";
 
 const KINDS: Array<{ kind: MessageKind; label: string }> = [
   { kind: "cobranca", label: "Cobrança de PIX" },
-  { kind: "boas_vindas", label: "Boas-vindas + check-in" },
+  { kind: "boas_vindas", label: "Boas-vindas + como chegar" },
   { kind: "checkout", label: "Lembrete de check-out" },
   { kind: "avaliacao", label: "Pedido de avaliação" },
 ];

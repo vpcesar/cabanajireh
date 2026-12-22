@@ -11,6 +11,7 @@ import { addDays, format, parseISO } from "date-fns";
 import { quoteStay } from "@/lib/pricing";
 import { RESERVATION_STATUSES, STATUS_INFO } from "@/lib/reservations";
 import { formatBRL } from "@/lib/format";
+import { CheckinPanel } from "@/components/checkin-panel";
 
 export interface RoomOption {
   id: string;
@@ -49,13 +50,15 @@ const emptyForm = {
 
 /** Criação/edição de reserva ou bloqueio manual de datas, usada no Calendário e em Reservas. */
 export function ReservationDialog({
-  open, onOpenChange, companyId, rooms, draft,
+  open, onOpenChange, companyId, rooms, draft, onOpenAssistant,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   companyId: string;
   rooms: RoomOption[];
   draft: ReservationDraft | null;
+  /** Abre o Assistente IA já na reserva em edição (quando a tela tem o assistente). */
+  onOpenAssistant?: (reservationId: string) => void;
 }) {
   const qc = useQueryClient();
   const [form, setForm] = useState(emptyForm);
@@ -215,6 +218,9 @@ export function ReservationDialog({
         </>
       )}
       <div><Label htmlFor="rd-notes">{isBlock ? "Motivo do bloqueio" : "Observações"}</Label><Input id="rd-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+      {editingId && !isBlock && (
+        <CheckinPanel reservationId={editingId} {...(onOpenAssistant ? { onOpenAssistant: () => onOpenAssistant(editingId) } : {})} />
+      )}
       {editingId && (
         <Button type="button" variant="ghost" className="text-destructive justify-start px-0"
           onClick={() => { if (confirm(isBlock ? "Remover este bloqueio?" : "Excluir esta reserva?")) remove.mutate(); }}>
