@@ -4,6 +4,7 @@ import { aiErrorMessage, completeText } from "./ai.server";
 import { SITE_NAME, SITE_SLUG } from "./site";
 import type { AssistantResult, MessageKind } from "./assistant-types";
 import { resolveLanding } from "./landing";
+import { formatFirstName } from "./checkin-rules";
 
 type Db = SupabaseClient<Database>;
 
@@ -62,12 +63,44 @@ export async function summarize(db: Db, period: "hoje" | "semana"): Promise<Assi
   );
 }
 
+const FIXED_MESSAGE_TEMPLATES = {
+  cobranca: `Olá, *{primeiroNome}*! 😊
+Seu cantinho na *Cabanas Jireh* está pré-reservado:
+
+• *Acomodação:* {acomodacao}
+• *Datas:* {checkIn} a {checkOut}
+• *Valor:* {valor}
+
+Para garantir suas datas, é só finalizar via PIX:
+*Chave:* {chavePix}
+
+Assim que transferir, me manda o comprovante aqui que já confirmo sua reserva! 🌿`,
+  boas_vindas: `Que alegria receber você, *{primeiroNome}*! Sua reserva no *{acomodacao}* está *confirmada* ({checkIn} a {checkOut}). ✨
+
+Para agilizar sua chegada e liberar a *senha da fechadura*, faça seu check-in rápido aqui:
+{linkCheckin}
+
+📍 *Como chegar em Piraí:*
+{linkMapa}
+
+Qualquer dúvida no caminho, é só chamar por aqui. Nos vemos em breve!`,
+} as const;
+
 const KIND_BRIEF: Record<MessageKind, string> = {
-  cobranca: "Cobrança amigável do PIX pendente: lembre o valor e o período, informe a chave PIX e peça o comprovante por aqui.",
-  boas_vindas: "Boas-vindas: confirme a reserva, passe as orientações de chegada em Piraí usando somente as informações de localização fornecidas (sem inventar rotas, distâncias ou pontos de referência) e convide o hóspede a fazer o check-in digital pelo link informado.",
+  cobranca: "Cobrança amigável do PIX pendente.",
+  boas_vindas: "Boas-vindas com check-in digital e link do mapa.",
   checkout: "Lembrete gentil de check-out: informe a data de saída e peça para seguir as regras de saída da acomodação, se houver.",
   avaliacao: "Pós-estadia: agradeça a hospedagem e peça uma avaliação sincera, convidando a voltar.",
 };
+
+const WHATSAPP_STYLE = `Regras obrigatórias:
+- Escreva em português do Brasil, com tom cordial, humano e natural.
+- Use exatamente o primeiro nome fornecido, que já tem apenas a inicial maiúscula; nunca o coloque em caixa alta.
+- Não gere parágrafos longos nem paredão de texto. Preserve as linhas em branco e os bullets do modelo.
+- Copie valores, datas, chave PIX e links exatamente como fornecidos.
+- Deixe cada link sozinho em sua própria linha, sem texto ou pontuação ao redor, para facilitar o toque no celular.
+- Não inclua explicações sobre rotas ou sobre a Rodovia Presidente Dutra; para como chegar, use somente o link do mapa.
+- Use somente a formatação de WhatsApp indicada, com asteriscos simples para negrito. Sem cabeçalhos, blocos de código ou comentários fora da mensagem.`;
 
 export async function writeGuestMessage(db: Db, reservationId: string, kind: MessageKind, origin: string): Promise<AssistantResult> {
   const company = await loadCompany(db);
@@ -79,23 +112,27 @@ export async function writeGuestMessage(db: Db, reservationId: string, kind: Mes
   const { data: svc } = await db.from("service").select("rules").eq("id", r.service_id).maybeSingle();
 
   const loc = resolveLanding(company.landing).location;
+  const firstName = formatFirstName(r.customer_name);
 
   const data = [
     `Hóspede: ${r.customer_name}`,
+    `Primeiro nome (use exatamente esta grafia): ${firstName}`,
     `Acomodação: ${r.service_name}`,
     `Período: ${br(r.check_in)} a ${br(r.check_out)} (${r.nights ?? "?"} noites)`,
     `Valor total: ${brl(Number(r.price ?? 0))}`,
     `Status: ${r.status}`,
-    kind === "cobranca" ? `Chave PIX: ${company.pix_key ?? "(não cadastrada — peça para combinar o pagamento)"}${company.pix_holder ? ` — titular ${company.pix_holder}` : ""}` : "",
+    kind === "cobranca" ? `Chave PIX: ${company.pix_key ?? "(não cadastrada — peça para combinar o pagamento)"}` : "",
     kind === "boas_vindas" ? `Link de check-in digital: ${origin}/checkin/${r.checkin_token}` : "",
-    kind === "boas_vindas" ? `Localização: ${loc.text}${loc.address ? ` Endereço: ${loc.address}.` : ""}${loc.maps_url ? ` Mapa: ${loc.maps_url}` : ""}` : "",
+    kind === "boas_vindas" ? `Link do mapa: ${loc.maps_url}` : "",
     kind === "checkout" && svc?.rules ? `Regras da acomodação: ${svc.rules}` : "",
   ].filter(Boolean).join("\n");
 
-  return run(
-    `${BASE}\nEscreva UMA mensagem de WhatsApp pronta para enviar ao hóspede, em tom cordial e natural, com até 8 linhas, chamando-o pelo primeiro nome e assinando "${company.nome_fantasia ?? company.name}". Objetivo: ${KIND_BRIEF[kind]}\nCopie links e chave PIX exatamente como fornecidos. Sem markdown e sem comentários fora da mensagem.`,
-    data,
-  );
+  const fixedTemplate = kind === "cobranca" || kind === "boas_vindas" ? FIXED_MESSAGE_TEMPLATES[kind] : null;
+  const prompt = fixedTemplate
+    ? `${BASE}\nEscreva UMA mensagem de WhatsApp pronta para enviar ao hóspede. Substitua somente os campos entre chaves pelos dados fornecidos e reproduza exatamente o modelo abaixo, inclusive emojis, asteriscos, bullets, pontuação e linhas em branco. Não acrescente nem remova frases, seções ou assinatura.\n\nMODELO:\n${fixedTemplate}\n\n${WHATSAPP_STYLE}`
+    : `${BASE}\nEscreva UMA mensagem de WhatsApp pronta para enviar ao hóspede, com até 8 linhas, chamando-o pelo primeiro nome e assinando "${company.nome_fantasia ?? company.name}". Objetivo: ${KIND_BRIEF[kind]}\n\n${WHATSAPP_STYLE}`;
+
+  return run(prompt, data);
 }
 
 export async function suggestAnswer(db: Db, question: string): Promise<AssistantResult> {
